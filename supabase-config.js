@@ -21,7 +21,41 @@ const dmAuthStorage = {
   }
 };
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: dmAuthStorage } });
+// If the Supabase library could not be loaded from either source, use an offline stand-in so pages
+// show a friendly "network problem" message instead of crashing.
+function dmOfflineClient() {
+  try {
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'alert');
+    bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:2147483000;padding:12px 16px;background:#8a3f0f;color:#fff;font:600 15px/1.4 sans-serif;text-align:center';
+    bar.textContent = 'Cannot reach DOOMEY servers. Check your internet connection and refresh the page.';
+    (document.body || document.documentElement).appendChild(bar);
+  } catch (e) {}
+  var failed = { data: null, error: { message: 'Failed to fetch' } };
+  var chain = new Proxy(function () {}, {
+    get: function (t, k) { if (k === 'then') return function (res) { res(failed); }; return chain; },
+    apply: function () { return chain; }
+  });
+  return {
+    from: function () { return chain; },
+    rpc: function () { return chain; },
+    storage: { from: function () { return chain; } },
+    auth: {
+      getSession: function () { return Promise.resolve({ data: { session: null }, error: null }); },
+      getUser: function () { return Promise.resolve({ data: { user: null }, error: null }); },
+      onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },
+      signInWithPassword: function () { return Promise.resolve({ data: {}, error: { message: 'Failed to fetch' } }); },
+      signUp: function () { return Promise.resolve({ data: {}, error: { message: 'Failed to fetch' } }); },
+      signOut: function () { return Promise.resolve({ error: null }); },
+      resetPasswordForEmail: function () { return Promise.resolve({ error: { message: 'Failed to fetch' } }); },
+      updateUser: function () { return Promise.resolve({ data: {}, error: { message: 'Failed to fetch' } }); }
+    }
+  };
+}
+
+const supabaseClient = window.supabase
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: dmAuthStorage } })
+  : dmOfflineClient();
 
 // Turns a database or storage error into a friendly message (never shows internal details).
 // Messages from our own rules (code P0001, e.g. "You are sending messages too fast") are safe to show.
