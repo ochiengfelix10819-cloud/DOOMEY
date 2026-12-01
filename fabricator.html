@@ -54,6 +54,38 @@
       return e;
     }
 
+    function addReportButton(card, fabId) {
+      var wrap = el('div'); wrap.style.marginTop = '16px';
+      var link = el('button', 'share-btn', 'Report this business'); link.type = 'button';
+      var form = el('div'); form.style.display = 'none'; form.style.marginTop = '10px';
+      var sel = el('select'); sel.setAttribute('aria-label', 'Reason for report');
+      [['scam', 'Scam or took my money'], ['fake_business', 'Fake business'], ['wrong_info', 'Wrong or misleading information'], ['inappropriate', 'Inappropriate content'], ['harassment', 'Harassment'], ['other', 'Something else']].forEach(function (o) {
+        var op = el('option', '', o[1]); op.value = o[0]; sel.appendChild(op);
+      });
+      var txt = el('textarea'); txt.rows = 3; txt.maxLength = 1000; txt.placeholder = 'Tell us what happened (optional)'; txt.style.marginTop = '8px';
+      var send = el('button', 'btn', 'Send report'); send.type = 'button'; send.style.marginTop = '8px';
+      var msg = el('div', 'message'); msg.style.display = 'none'; msg.style.marginTop = '8px';
+      form.appendChild(sel); form.appendChild(txt); form.appendChild(send); form.appendChild(msg);
+      link.addEventListener('click', async function () {
+        var s = await supabaseClient.auth.getSession();
+        if (!s.data || !s.data.session) { window.location.href = 'login.html'; return; }
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      });
+      send.addEventListener('click', async function () {
+        send.disabled = true; msg.style.display = 'none';
+        var r = await supabaseClient.from('reports').insert({ reported_id: fabId, reason: sel.value, details: txt.value.trim() || null });
+        send.disabled = false;
+        if (r.error) {
+          msg.textContent = r.error.code === '23505' ? 'You have already reported this business. We are reviewing it.' : dmErr(r.error);
+          msg.className = 'message error'; msg.style.display = 'block'; return;
+        }
+        msg.textContent = 'Thank you. Our team will review your report.';
+        msg.className = 'message success'; msg.style.display = 'block';
+        sel.style.display = 'none'; txt.style.display = 'none'; send.style.display = 'none';
+      });
+      wrap.appendChild(link); wrap.appendChild(form); card.appendChild(wrap);
+    }
+
     async function load() {
       var content = document.getElementById('content');
       var id = new URLSearchParams(window.location.search).get('id');
@@ -114,6 +146,7 @@
         about.appendChild(linkRow);
       }
       var quoteBtn = el('a', 'btn', 'Request a Quotation');       quoteBtn.href = 'request-quote.html?fabricator=' + f.id;       quoteBtn.style.marginTop = '10px';       about.appendChild(quoteBtn);       addContactButtons(about, f.id);
+      addReportButton(about, f.id);
       grid.appendChild(about);
 
       if (f.latitude != null && f.longitude != null) {

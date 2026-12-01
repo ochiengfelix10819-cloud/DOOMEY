@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | DOOMEY</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">DOOMEY Admin</a>
+      <nav class="nav-links" style="display:flex">
+        <a href="admin.html">Ads</a>
+        <a href="admin-verifications.html">Verifications</a>
+        <a href="#" id="logoutLink">Log Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dash-wrap">
+    <h2>Reports</h2>
+    <div class="tabs" id="tabs">
+      <button type="button" data-status="open" class="active">Open</button>
+      <button type="button" data-status="resolved">Resolved</button>
+      <button type="button" data-status="dismissed">Dismissed</button>
+    </div>
+    <div id="adminMsg" class="message" style="display:none"></div>
+    <div class="dash-card" id="list"><div class="dm-loader" role="status"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    var currentStatus = 'open';
+    var REASONS = { scam: 'Scam or took money', fake_business: 'Fake business', wrong_info: 'Wrong information', inappropriate: 'Inappropriate content', harassment: 'Harassment', other: 'Something else' };
+
+    function note(text, isError) {
+      var box = document.getElementById('adminMsg');
+      box.textContent = text;
+      box.className = 'message ' + (isError ? 'error' : 'success');
+      box.style.display = 'block';
+    }
+
+    async function guard() {
+      var s = await supabaseClient.auth.getSession();
+      if (!s.data.session) { window.location.href = 'login.html'; return false; }
+      var p = await supabaseClient.from('profiles').select('role').eq('id', s.data.session.user.id).single();
+      if (p.error || p.data.role !== 'admin') { window.location.href = 'dashboard.html'; return false; }
+      return true;
+    }
+
+    async function setStatus(id, status, adminNote) {
+      var r = await supabaseClient.from('reports').update({ status: status, admin_note: adminNote || null }).eq('id', id);
+      if (r.error) { note('Could not update: ' + dmErr(r.error), true); return; }
+      note('Report marked ' + status + '.', false);
+      loadReports();
+    }
+
+    async function loadReports() {
+      var list = document.getElementById('list');
+      list.innerHTML = '<div class="dm-loader" role="status"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div>';
+      var r = await supabaseClient.from('reports')
+        .select('id, reporter_id, reported_id, reason, details, status, admin_note, created_at')
+        .eq('status', currentStatus).order('created_at', { ascending: false });
+      if (r.error) { list.textContent = 'Could not load: ' + dmErr(r.error); return; }
+      if (!r.data.length) { list.textContent = 'No ' + currentStatus + ' reports.'; return; }
+
+      var ids = [];
+      r.data.forEach(function (x) { ids.push(x.reporter_id); ids.push(x.reported_id); });
+      var pr = await supabaseClient.from('profiles').select('id, full_name, role, is_suspended').in('id', ids);
+      var fb = await supabaseClient.from('fabricator_details').select('id, business_name').in('id', ids);
+      var people = {}, biz = {};
+      (pr.data || []).forEach(function (p) { people[p.id] = p; });
+      (fb.data || []).forEach(function (d) { biz[d.id] = d.business_name; });
+
+      list.innerHTML = '';
+      r.data.forEach(function (x) {
+        var row = document.createElement('div');
+        row.className = 'ad-row admin-row';
+        var info = document.createElement('div');
+        info.className = 'ad-info';
+
+        var target = people[x.reported_id];
+        var t = document.createElement('strong');
+        t.textContent = (biz[x.reported_id] || (target ? target.full_name : 'Unknown account')) + ' \u2014 ' + (REASONS[x.reason] || x.reason);
+        var who = document.createElement('div');
+        who.className = 'auth-sub';
+        who.style.margin = '2px 0';
+        var rep = people[x.reporter_id];
+        who.textContent = 'Reported by ' + (rep ? rep.full_name : 'Unknown') + ' on ' + new Date(x.created_at).toLocaleDateString()
+          + (target && target.is_suspended ? ' | Account is suspended' : '');
+        info.appendChild(t); info.appendChild(who);
+        if (x.details) { var d = document.createElement('p'); d.textContent = x.details; info.appendChild(d); }
+        if (x.admin_note) { var n = document.createElement('div'); n.className = 'reject-note'; n.textContent = 'Admin note: ' + x.admin_note; info.appendChild(n); }
+        if (biz[x.reported_id]) {
+          var a = document.createElement('a');
+          a.href = 'fabricator.html?id=' + encodeURIComponent(x.reported_id);
+          a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'View business page';
+          a.style.color = 'var(--copper)';
+          info.appendChild(a);
+        }
+
+        var actions = document.createElement('div');
+        actions.className = 'ad-actions';
+        if (x.status === 'open') {
+          var ok = document.createElement('button');
+          ok.type = 'button'; ok.textContent = 'Resolve';
+          ok.addEventListener('click', function () { setStatus(x.id, 'resolved', prompt('Note about what you did (optional):')); });
+          var no = document.createElement('button');
+          no.type = 'button'; no.className = 'danger'; no.textContent = 'Dismiss';
+          no.addEventListener('click', function () { setStatus(x.id, 'dismissed', prompt('Why is this report dismissed? (optional):')); });
+          actions.appendChild(ok); actions.appendChild(no);
+        }
+        row.appendChild(info); row.appendChild(actions);
+        list.appendChild(row);
+      });
+    }
+
+    document.getElementById('tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      currentStatus = b.getAttribute('data-status');
+      Array.from(this.children).forEach(function (c) { c.classList.toggle('active', c === b); });
+      document.getElementById('adminMsg').style.display = 'none';
+      loadReports();
+    });
+    document.getElementById('logoutLink').addEventListener('click', function (e) { e.preventDefault(); logoutUser(); });
+    guard().then(function (ok) { if (ok) loadReports(); });
+  </script>
+</body>
+</html>
