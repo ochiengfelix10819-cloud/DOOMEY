@@ -20,7 +20,7 @@ async function registerUser(role) {
   var password = document.getElementById('password').value;
 
   if (fullName.length < 2) { showMessage('Please enter your full name.', true); return; }
-  if (password.length < 8) { showMessage('Password must be at least 8 characters.', true); return; }
+  if (password.length < 10) { showMessage('Password must be at least 10 characters.', true); return; }
 
   try { localStorage.setItem('dm_remember', '1'); } catch (err) {}
   setLoading(button, true, 'Create Account');
@@ -107,7 +107,7 @@ async function saveNewPassword() {
   var button = document.getElementById('saveBtn');
   var p1 = document.getElementById('newPassword').value;
   var p2 = document.getElementById('confirmPassword').value;
-  if (p1.length < 8) { showMessage('Password must be at least 8 characters.', true); return; }
+  if (p1.length < 10) { showMessage('Password must be at least 10 characters.', true); return; }
   if (p1 !== p2) { showMessage('The two passwords do not match.', true); return; }
 
   setLoading(button, true, 'Save new password');
