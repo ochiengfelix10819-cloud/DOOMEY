@@ -104,6 +104,7 @@
         </div>
         <span id="verifyPill" class="pill"></span>
       </div>
+      <p class="auth-sub" id="dVisibility" hidden style="margin:0 0 14px">Your profile and products are visible to customers only after verification. Tap "Get Verified" to start.</p>
 
       <div class="dash-card completion" id="completeCard" hidden>
         <div class="completion-head">
@@ -258,6 +259,7 @@
         pill.textContent = 'Not verified yet';
         pill.className = 'pill pill-unverified';
       }
+      document.getElementById('dVisibility').hidden = !!d.is_verified;
       show('dashboardView');
       loadMyAds();
     }

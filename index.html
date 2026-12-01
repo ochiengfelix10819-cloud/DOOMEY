@@ -316,7 +316,7 @@
     // Founding fabricators counter: a real count of registered fabricators
     async function loadFounding() {
       try {
-        var r = await supabaseClient.from('fabricator_details').select('id', { count: 'exact', head: true });
+        var r = await supabaseClient.from('fabricator_details').select('id', { count: 'exact', head: true }).eq('is_verified', true);
         if (r.error || typeof r.count !== 'number') return;
         var n = Math.min(r.count, 50);
         document.getElementById('foundingFill').style.width = (n / 50 * 100) + '%';
