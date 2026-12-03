@@ -8,7 +8,23 @@ function toIntl(n) {
   return '254' + n;
 }
 
-async function addContactButtons(container, fabId) {
+// Kenyan mobile numbers: 254 followed by 7 or 1, then 8 more digits.
+function isKenyanMobile(intl) {
+  return /^254[17][0-9]{8}$/.test(intl);
+}
+
+// ctx (optional): { businessName, productTitle, productUrl }
+function whatsappMessage(ctx) {
+  ctx = ctx || {};
+  var hello = ctx.businessName ? 'Hello ' + ctx.businessName + ', ' : 'Hello, ';
+  if (ctx.productTitle) {
+    return hello + 'I found your advertisement on DOOMEY. I am interested in your ' + ctx.productTitle +
+      (ctx.productUrl ? ' (' + ctx.productUrl + ')' : '') + ' and would like to request a quotation.';
+  }
+  return hello + 'I found you on DOOMEY. I am interested in your work and would like to request a quotation.';
+}
+
+async function addContactButtons(container, fabId, ctx) {
   var box = document.createElement('div');
   box.style.marginTop = '12px';
   container.appendChild(box);
@@ -45,14 +61,14 @@ async function addContactButtons(container, fabId) {
     call.style.margin = '0 8px 8px 0';
     box.appendChild(call);
   }
-  if (c.whatsapp) {
+  if (c.whatsapp && isKenyanMobile(toIntl(c.whatsapp))) {
     var wa = document.createElement('a');
-    wa.className = 'btn';
-    wa.href = 'https://wa.me/' + toIntl(c.whatsapp) +
-      '?text=' + encodeURIComponent('Hello, I found you on DOOMEY and I am interested in your work.');
+    wa.className = 'btn btn-whatsapp';
+    wa.href = 'https://wa.me/' + toIntl(c.whatsapp) + '?text=' + encodeURIComponent(whatsappMessage(ctx));
     wa.target = '_blank';
-    wa.rel = 'noopener';
+    wa.rel = 'noopener noreferrer';
     wa.textContent = 'WhatsApp';
+    wa.setAttribute('aria-label', 'Chat with this fabricator on WhatsApp');
     wa.style.margin = '0 8px 8px 0';
     box.appendChild(wa);
   }

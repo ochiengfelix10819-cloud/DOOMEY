@@ -49,6 +49,10 @@
             <input type="tel" id="whatsapp" placeholder="0712345678" required>
           </div>
         </div>
+        <div class="consent-row">
+          <input type="checkbox" id="waOptIn">
+          <label for="waOptIn">Send me WhatsApp notifications about new quotation requests, orders and enquiries. You can turn this off at any time.</label>
+        </div>
 
         <label for="skills">Skills and services *</label>
         <textarea id="skills" rows="3" maxlength="500" placeholder="e.g. Gates, window grills, staircases, arc welding" required></textarea>
@@ -220,6 +224,7 @@
     function openProfileForm(isEdit) {
       document.getElementById('profileTitle').textContent =
         isEdit ? 'Edit Your Business Profile' : 'Complete Your Business Profile';
+      document.getElementById('waOptIn').checked = !!(currentProfile && currentProfile.whatsapp_opt_in);
       if (currentDetails) {
         document.getElementById('businessName').value = currentDetails.business_name || '';
         document.getElementById('skills').value = currentDetails.skills || '';
@@ -247,7 +252,7 @@
       document.getElementById('dLocation').textContent =
         'Location: ' + d.area + ', ' + d.town + ', ' + d.county + ' County';
       document.getElementById('dPhone').textContent = 'Phone: ' + (currentProfile.phone || '');
-      document.getElementById('dWhatsapp').textContent = 'WhatsApp: ' + (currentWhatsapp || '');
+      document.getElementById('dWhatsapp').textContent = 'WhatsApp: ' + (currentWhatsapp || '') + (currentProfile && currentProfile.whatsapp_opt_in ? ' (notifications on)' : ' (notifications off)');
       document.getElementById('dExperience').textContent = 'Experience: ' + d.experience_years + ' years';
       document.getElementById('dSkills').textContent = 'Skills: ' + d.skills;
 
@@ -399,7 +404,7 @@
 
       var profile = await supabaseClient
         .from('profiles')
-        .select('full_name, phone, role, is_suspended')
+        .select('full_name, phone, role, is_suspended, whatsapp_opt_in')
         .eq('id', currentUserId)
         .single();
 
@@ -501,7 +506,7 @@
 
       var p = await supabaseClient
         .from('profiles')
-        .update({ phone: phone.replace(/\s/g, '') })
+        .update({ phone: phone.replace(/\s/g, ''), whatsapp_opt_in: document.getElementById('waOptIn').checked })
         .eq('id', currentUserId);
 
       if (p.error) {
@@ -536,6 +541,7 @@
 
       var cres = await supabaseClient.from('fabricator_contacts').upsert({ id: currentUserId, whatsapp: whatsapp.replace(/\s/g, '') });       if (cres.error) { showMessage('Could not save WhatsApp number: ' + dmErr(cres.error), true); return; }       currentWhatsapp = whatsapp.replace(/\s/g, '');       currentDetails = result.data;
       currentProfile.phone = phone.replace(/\s/g, '');
+      currentProfile.whatsapp_opt_in = document.getElementById('waOptIn').checked;
       document.getElementById('message').style.display = 'none';
       showDashboard();
     });

@@ -845,3 +845,15 @@ h1.page-title { font-size: 1.5em; margin: 0.83em 0; }
 .cat-reveal { opacity: 0; transform: scale(0.12); clip-path: circle(3% at 50% 50%); transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), clip-path 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); transition-delay: var(--d, 0ms); will-change: transform, clip-path, opacity; }
 .cat-reveal.cat-in { opacity: 1; transform: none; clip-path: circle(80% at 50% 50%); }
 @media (prefers-reduced-motion: reduce) { .cat-reveal { opacity: 1; transform: none; clip-path: none; transition: none; } }
+
+/* WhatsApp contact button */
+.btn-whatsapp { background: #148a4b; color: #fff !important; border: 2px solid #148a4b; }
+.btn-whatsapp:hover { background: #0f7039; border-color: #0f7039; color: #fff !important; }
+.btn-whatsapp:focus-visible { outline: 3px solid #25d366; outline-offset: 2px; }
+.consent-row { display: flex; gap: 10px; align-items: flex-start; margin: 4px 0 14px; }
+.consent-row input[type="checkbox"] { width: auto; margin-top: 4px; flex: none; }
+.consent-row label { margin: 0; font-weight: 400; line-height: 1.4; }
+
+/* Outline buttons stay outlined (the copper fill above must not apply to them) */
+.btn.btn-outline { background: transparent; color: #b85a1c !important; border: 2px solid #b85a1c; }
+.btn.btn-outline:hover { background: #b85a1c; color: #ffffff !important; }

@@ -45,7 +45,7 @@
   <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
   <script src="seo.js"></script>
   <script src="share.js"></script>
-  <script src="supabase-config.js"></script>   <script src="contact.js"></script>   <script src="contact.js"></script>
+  <script src="supabase-config.js"></script>   <script src="contact.js"></script>
   <script>
     function el(tag, cls, text) {
       var e = document.createElement(tag);
@@ -145,7 +145,7 @@
         });
         about.appendChild(linkRow);
       }
-      var quoteBtn = el('a', 'btn', 'Request a Quotation');       quoteBtn.href = 'request-quote.html?fabricator=' + f.id;       quoteBtn.style.marginTop = '10px';       about.appendChild(quoteBtn);       addContactButtons(about, f.id);
+      var quoteBtn = el('a', 'btn', 'Request a Quotation');       quoteBtn.href = 'request-quote.html?fabricator=' + f.id;       quoteBtn.style.marginTop = '10px';       about.appendChild(quoteBtn);       addContactButtons(about, f.id, { businessName: f.business_name });
       addReportButton(about, f.id);
       grid.appendChild(about);
 
