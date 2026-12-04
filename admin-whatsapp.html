@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp | DOOMEY</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .wa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 14px 0 22px; }
+    .wa-stat { padding: 14px 16px; border: 1px solid #e4e1db; border-radius: 8px; background: #fff; }
+    .wa-stat strong { display: block; font-size: 1.5rem; }
+    .wa-ok { color: #0f7039; } .wa-bad { color: #b3261e; } .wa-mid { color: #8a5a00; }
+    .wa-table-wrap { overflow-x: auto; }
+    .wa-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .wa-table th, .wa-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e4e1db; vertical-align: top; }
+    .wa-table select { width: auto; padding: 4px 6px; }
+    .wa-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; background: #eee; color: #333; }
+    .wa-pill.sent, .wa-pill.delivered, .wa-pill.read { background: #dff3e6; color: #0f5a2d; }
+    .wa-pill.failed { background: #fbe0de; color: #8c1d18; }
+    .wa-pill.skipped, .wa-pill.queued { background: #fdf0d2; color: #6b4a00; }
+    .wa-code { background: #f4f2ee; border: 1px solid #e4e1db; border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; }
+    h3.wa-h { margin: 26px 0 8px; }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">DOOMEY Admin</a>
+      <nav class="nav-links" style="display:flex">
+        <a href="admin.html">Ads</a>
+        <a href="admin-verifications.html">Verifications</a>
+        <a href="admin-reports.html">Reports</a>
+        <a href="#" id="logoutLink">Log Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container dash-wrap">
+    <h2>WhatsApp notifications</h2>
+    <div id="adminMsg" class="message" style="display:none"></div>
+
+    <h3 class="wa-h">Integration health</h3>
+    <div class="dash-card">
+      <div id="health"><div class="dm-loader" role="status"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div></div>
+      <button type="button" class="btn btn-outline" id="checkMeta" style="margin-top:12px">Test connection to WhatsApp</button>
+      <div id="metaResult" class="auth-sub" style="margin-top:8px"></div>
+    </div>
+
+    <h3 class="wa-h">Message templates</h3>
+    <div class="dash-card">
+      <p class="auth-sub" style="margin-top:0">A message is only sent when its template is marked Approved here and enabled. Mark a template Approved only after Meta has approved it.</p>
+      <div class="wa-table-wrap"><table class="wa-table" id="tplTable"><thead><tr><th>Message</th><th>Template name</th><th>Status</th><th>Enabled</th></tr></thead><tbody></tbody></table></div>
+      <p style="margin:14px 0 4px"><strong>Template to create in Meta (category Utility, language English)</strong></p>
+      <div class="wa-code">Name: doomey_notification
+
+Body:
+Hello, you have a new update on DOOMEY: {{1}} Please log in to your DOOMEY account to view the details and respond. Reply STOP to turn off WhatsApp notifications.
+
+Example for {{1}}: New quotation request: Steel gate for my home</div>
+    </div>
+
+    <h3 class="wa-h">Message activity</h3>
+    <div class="tabs" id="tabs">
+      <button type="button" data-status="" class="active">All</button>
+      <button type="button" data-status="failed">Failed</button>
+      <button type="button" data-status="skipped">Skipped</button>
+      <button type="button" data-status="sent">Sent</button>
+      <button type="button" data-status="delivered">Delivered</button>
+    </div>
+    <div class="dash-card"><div class="wa-table-wrap"><table class="wa-table" id="logTable"><thead><tr><th>When</th><th>Message</th><th>To</th><th>Status</th><th>Details</th><th>Tries</th></tr></thead><tbody></tbody></table></div><div id="logEmpty" class="auth-sub" style="display:none;margin-top:10px">Nothing to show.</div></div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+  <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
+  <script src="supabase-config.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    var currentStatus = '';
+    var accessToken = '';
+    var REASONS = {
+      disabled: 'WhatsApp sending is switched off', not_configured: 'WhatsApp credentials not set', no_consent: 'User has not opted in',
+      template_not_approved: 'Template not approved yet', kind_disabled: 'This message type is turned off', no_template: 'No template',
+      bad_number: 'Not a valid Kenyan mobile number', suspended: 'Account suspended', rate_limited: 'Too many messages to this user',
+      no_recipient: 'Recipient not found', notification_gone: 'Original notification deleted'
+    };
+
+    function note(text, isError) {
+      var box = document.getElementById('adminMsg');
+      box.textContent = text;
+      box.className = 'message ' + (isError ? 'error' : 'success');
+      box.style.display = 'block';
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+    async function guard() {
+      var s = await supabaseClient.auth.getSession();
+      if (!s.data.session) { window.location.href = 'login.html'; return false; }
+      accessToken = s.data.session.access_token;
+      var p = await supabaseClient.from('profiles').select('role').eq('id', s.data.session.user.id).single();
+      if (p.error || p.data.role !== 'admin') { window.location.href = 'dashboard.html'; return false; }
+      return true;
+    }
+
+    function stat(label, value, cls) {
+      var d = el('div', 'wa-stat'); var s = el('strong', cls || '', value); d.appendChild(s); d.appendChild(el('span', 'auth-sub', label)); return d;
+    }
+
+    async function loadHealth(check) {
+      var box = document.getElementById('health');
+      var out;
+      try {
+        var r = await fetch('/api/whatsapp-health' + (check ? '?check=meta' : ''), { headers: { Authorization: 'Bearer ' + accessToken } });
+        out = await r.json();
+        if (!r.ok) throw new Error(out.error || 'Error');
+      } catch (e) {
+        box.innerHTML = '';
+        box.appendChild(el('p', 'wa-bad', 'The WhatsApp service is not reachable yet. It will work after the server files are uploaded and the settings are added in Vercel.'));
+        return;
+      }
+      box.innerHTML = '';
+      var g = el('div', 'wa-grid');
+      g.appendChild(stat('Sending switch', out.enabled ? 'ON' : 'OFF', out.enabled ? 'wa-ok' : 'wa-mid'));
+      var labels = { access_token: 'Access token', phone_number_id: 'Phone number ID', business_account_id: 'Business account ID', verify_token: 'Verify token', app_secret: 'App secret', internal_secret: 'Webhook secret', cron_secret: 'Retry secret' };
+      Object.keys(labels).forEach(function (k) { g.appendChild(stat(labels[k], out.configured[k] ? 'Set' : 'Missing', out.configured[k] ? 'wa-ok' : 'wa-bad')); });
+      box.appendChild(g);
+      var t = out.last7days || {};
+      var sum = ['sent', 'delivered', 'read', 'failed', 'skipped', 'queued'].map(function (k) { return k + ': ' + (t[k] || 0); }).join('   ');
+      box.appendChild(el('p', 'auth-sub', 'Last 7 days - ' + sum));
+      if (out.meta) {
+        var m = document.getElementById('metaResult');
+        m.textContent = out.meta.ok ? ('Connected: ' + out.meta.verified_name + ' (' + out.meta.display_phone_number + '), quality ' + out.meta.quality_rating) : ('Not connected: ' + out.meta.error);
+        m.className = 'auth-sub ' + (out.meta.ok ? 'wa-ok' : 'wa-bad');
+      }
+    }
+
+    async function saveTemplate(kind, fields) {
+      var r = await supabaseClient.from('whatsapp_templates').update(fields).eq('kind', kind);
+      if (r.error) { note('Could not save: ' + dmErr(r.error), true); return; }
+      note('Saved.', false);
+    }
+
+    async function loadTemplates() {
+      var body = document.querySelector('#tplTable tbody');
+      var r = await supabaseClient.from('whatsapp_templates').select('kind, label, template_name, status, enabled').order('kind');
+      body.innerHTML = '';
+      if (r.error) { note('Could not load templates: ' + dmErr(r.error), true); return; }
+      r.data.forEach(function (t) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', t.label));
+        tr.appendChild(el('td', '', t.template_name));
+        var td = el('td'); var sel = el('select'); sel.setAttribute('aria-label', 'Status of ' + t.label);
+        ['draft', 'pending', 'approved', 'rejected'].forEach(function (s) { var o = el('option', '', s); o.value = s; if (s === t.status) o.selected = true; sel.appendChild(o); });
+        sel.addEventListener('change', function () { saveTemplate(t.kind, { status: sel.value }); });
+        td.appendChild(sel); tr.appendChild(td);
+        var td2 = el('td'); var cb = el('input'); cb.type = 'checkbox'; cb.checked = !!t.enabled; cb.style.width = 'auto';
+        cb.setAttribute('aria-label', 'Enabled: ' + t.label);
+        cb.addEventListener('change', function () { saveTemplate(t.kind, { enabled: cb.checked }); });
+        td2.appendChild(cb); tr.appendChild(td2);
+        body.appendChild(tr);
+      });
+    }
+
+    async function loadLog() {
+      var body = document.querySelector('#logTable tbody');
+      body.innerHTML = '';
+      var q = supabaseClient.from('whatsapp_log').select('id, user_id, kind, status, skip_reason, error, attempts, created_at').order('created_at', { ascending: false }).limit(50);
+      if (currentStatus) q = q.eq('status', currentStatus);
+      var r = await q;
+      if (r.error) { note('Could not load activity: ' + dmErr(r.error), true); return; }
+      document.getElementById('logEmpty').style.display = r.data.length ? 'none' : 'block';
+      var ids = r.data.map(function (x) { return x.user_id; });
+      var names = {};
+      if (ids.length) {
+        var p = await supabaseClient.from('profiles').select('id, full_name').in('id', ids);
+        (p.data || []).forEach(function (x) { names[x.id] = x.full_name; });
+      }
+      r.data.forEach(function (x) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', new Date(x.created_at).toLocaleString()));
+        tr.appendChild(el('td', '', x.kind.replace(/_/g, ' ')));
+        tr.appendChild(el('td', '', names[x.user_id] || 'Unknown'));
+        var s = el('td'); s.appendChild(el('span', 'wa-pill ' + x.status, x.status)); tr.appendChild(s);
+        tr.appendChild(el('td', '', x.error || REASONS[x.skip_reason] || x.skip_reason || ''));
+        tr.appendChild(el('td', '', String(x.attempts)));
+        body.appendChild(tr);
+      });
+    }
+
+    document.getElementById('tabs').addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      currentStatus = b.getAttribute('data-status');
+      Array.from(this.children).forEach(function (c) { c.classList.toggle('active', c === b); });
+      loadLog();
+    });
+    document.getElementById('checkMeta').addEventListener('click', function () { loadHealth(true); });
+    document.getElementById('logoutLink').addEventListener('click', function (e) { e.preventDefault(); logoutUser(); });
+    guard().then(function (ok) { if (ok) { loadHealth(false); loadTemplates(); loadLog(); } });
+  </script>
+</body>
+</html>

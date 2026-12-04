@@ -38,6 +38,10 @@
 
         <label for="phone">Your phone number *</label>
         <input type="tel" id="phone" placeholder="0712345678" required>
+        <div class="consent-row">
+          <input type="checkbox" id="waOptIn">
+          <label for="waOptIn">Send WhatsApp updates about this order to this phone number. You can reply STOP at any time to turn them off.</label>
+        </div>
 
         <label for="location">Delivery or site location *</label>
         <input type="text" id="location" maxlength="200" placeholder="Town, estate, landmark" required>
@@ -103,6 +107,15 @@
       document.getElementById('orderForm').style.display = 'block';
     }
 
+    async function saveWhatsappConsent(phone) {
+      if (!document.getElementById('waOptIn').checked) return;
+      try {
+        var s = await supabaseClient.auth.getSession();
+        if (!s.data.session) return;
+        await supabaseClient.from('profiles').update({ phone: phone.replace(/\s/g, ''), whatsapp_opt_in: true }).eq('id', s.data.session.user.id);
+      } catch (e) { /* the request itself already succeeded */ }
+    }
+
     document.getElementById('orderForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       var btn = document.getElementById('saveBtn');
@@ -126,6 +139,7 @@
       setLoading(btn, false, 'Submit Order');
 
       if (r.error) { showMessage('Could not place order: ' + dmErr(r.error), true); return; }
+      await saveWhatsappConsent(phone);
       showMessage('Order placed! Redirecting to your orders...', false);
       setTimeout(function () { window.location.href = 'my-orders.html'; }, 1200);
     });

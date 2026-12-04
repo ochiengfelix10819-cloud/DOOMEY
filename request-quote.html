@@ -43,6 +43,10 @@
 
         <label for="phone">Your phone number *</label>
         <input type="tel" id="phone" placeholder="0712345678" required>
+        <div class="consent-row">
+          <input type="checkbox" id="waOptIn">
+          <label for="waOptIn">Send WhatsApp updates about this request to this phone number. You can reply STOP at any time to turn them off.</label>
+        </div>
 
         <label for="budget">Your budget in KES (optional)</label>
         <input type="number" id="budget" min="0" max="100000000" step="1">
@@ -170,6 +174,15 @@
       document.getElementById('quoteForm').style.display = 'block';
     }
 
+    async function saveWhatsappConsent(phone) {
+      if (!document.getElementById('waOptIn').checked) return;
+      try {
+        var s = await supabaseClient.auth.getSession();
+        if (!s.data.session) return;
+        await supabaseClient.from('profiles').update({ phone: phone.replace(/\s/g, ''), whatsapp_opt_in: true }).eq('id', s.data.session.user.id);
+      } catch (e) { /* the request itself already succeeded */ }
+    }
+
     document.getElementById('quoteForm').addEventListener('submit', async function (e) {
       e.preventDefault();
       var btn = document.getElementById('saveBtn');
@@ -215,6 +228,7 @@
       setLoading(btn, false, 'Send Request');
 
       if (r.error) { showMessage('Could not send request: ' + dmErr(r.error), true); return; }
+      await saveWhatsappConsent(phone);
       showMessage('Request sent! Redirecting...', false);
       setTimeout(function () { window.location.href = 'my-quotations.html'; }, 1200);
     });
