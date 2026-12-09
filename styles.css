@@ -905,3 +905,15 @@ html:not([data-theme="dark"]) .navbar .theme-toggle { color: #1c1c1e; }
 html[data-theme="dark"] .completion-pct { color: #ffffff; }
 html[data-theme="dark"] .completion h3, html[data-theme="dark"] .completion-action { color: #ffb347; }
 html[data-theme="dark"] .share-label { color: #b5b5b8; }
+
+/* Mobile: pages whose short menu is always shown sit in the header row instead of covering the page */
+@media (max-width: 768px) {
+  html .nav-links[style*="display:flex"], html .nav-links[style*="display: flex"] {
+    position: static !important; flex-direction: row !important; flex-wrap: wrap;
+    background: transparent !important; border: 0 !important; padding: 0 !important; width: auto;
+    gap: 14px; justify-content: flex-start; order: 2; width: 100%;
+  }
+  .nav-inner { row-gap: 6px; }
+  .nav-inner .logo { order: 0; }
+  .nav-inner .theme-toggle { order: 1; margin-left: auto; }
+}
