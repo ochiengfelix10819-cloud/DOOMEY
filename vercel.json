@@ -22,6 +22,10 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com https://www.googletagmanager.com https://*.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://qgkvfxaubkfbtwlogvzy.supabase.co wss://qgkvfxaubkfbtwlogvzy.supabase.co https://cdn.jsdelivr.net https://unpkg.com https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
         }
       ]
     },
@@ -44,11 +48,6 @@
       ]
     }
   ],
-  "functions": {
-    "api/*.js": {
-      "maxDuration": 30
-    }
-  },
   "crons": [
     {
       "path": "/api/whatsapp-retry",
