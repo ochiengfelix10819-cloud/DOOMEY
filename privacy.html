@@ -38,7 +38,7 @@
   <main class="container">
     <div class="prose">
       <h1>Privacy Policy</h1>
-      <p class="updated">Last updated: 19 November 2026</p>
+      <p class="updated">Last updated: 10 December 2026</p>
 
       <h2>1. What we collect</h2>
       <ul>
@@ -77,7 +77,8 @@
       <p>The "Near me" feature uses your device location only when you tap the button and give permission. We do not store your location.</p>
 
       <h2>8. Visitor statistics</h2>
-      <p>On our public pages we use Google Analytics to count visits and see which pages are popular, so we can improve DOOMEY. Google may set cookies in your browser for this. We do not use it on your dashboard, orders, messages or payment pages. You can block it with your browser settings or by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a>.</p>
+      <p>On our public pages we count visits and see which pages are popular, so we can improve DOOMEY. We use Google Analytics and PostHog (hosted in the European Union) for this. They may set cookies or store a small identifier in your browser, and they record the pages you open, your clicks, and your approximate device and browser type. PostHog starts only after you press Accept on the notice, and it does not run when your browser sends a Do Not Track or Global Privacy Control signal. We do not use either on your dashboard, orders, messages, login or payment pages, and we do not record what you type or your screen.</p>
+      <p>You can change your choice at any time: <button type="button" class="share-btn" id="anChoice">Change my visitor statistics choice</button>. You can also block Google Analytics with your browser settings or the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a>.</p>
 
       <h2>9. Changes</h2>
       <p>We may update this policy and will change the date above when we do.</p>
@@ -86,9 +87,11 @@
       <p>Email: <a data-contact="email" href="#">our email</a></p>
     </div>
   </main>
+  <script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#anChoice");if(b&&window.dmAnalyticsChoice){window.dmAnalyticsChoice();}});</script>
 
   <div id="siteFooter"></div>
   <script src="site-config.js"></script>
   <script src="site.js"></script>
+  <script src="analytics.js" defer></script>
 </body>
 </html>

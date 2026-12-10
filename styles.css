@@ -917,3 +917,20 @@ html[data-theme="dark"] .share-label { color: #b5b5b8; }
   .nav-inner .logo { order: 0; }
   .nav-inner .theme-toggle { order: 1; margin-left: auto; }
 }
+
+/* ---------- Visitor statistics notice ---------- */
+.an-banner {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 10000;
+  max-width: 560px; padding: 16px 18px; border-radius: 12px;
+  background: #1c1c1e; color: #f2f2f4; border: 1px solid #3a3a3e;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); font-size: 0.95rem; line-height: 1.45;
+}
+.an-banner p { margin: 0 0 12px; }
+.an-banner a { color: #ffb347; text-decoration: underline; }
+.an-actions { display: flex; gap: 10px; justify-content: flex-end; }
+.an-btn { cursor: pointer; border-radius: 8px; padding: 9px 18px; font: inherit; font-weight: 600; border: 2px solid #d9722b; }
+.an-btn.an-no { background: transparent; color: #f2f2f4; }
+.an-btn.an-yes { background: #d9722b; color: #fff; }
+.an-btn:focus-visible { outline: 3px solid #ffb347; outline-offset: 2px; }
+@media (min-width: 700px) { .an-banner { right: auto; } }
+@media (max-width: 699px) { .an-banner { bottom: 84px; } }
