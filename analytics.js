@@ -12,10 +12,24 @@
   // Respect browser privacy signals: no banner, nothing loads.
   var dnt = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
 
+  var GTM_ID = 'GTM-TM8W4DLB';
+  var gtmStarted = false;
+  function startGoogle() {
+    if (gtmStarted || dnt) return;
+    gtmStarted = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var g = document.createElement('script');
+    g.async = true;
+    g.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+    document.head.appendChild(g);
+  }
+
   var started = false;
   function start() {
     if (started || dnt) return;
     started = true;
+    startGoogle();
     var s = document.createElement('script');
     s.async = true;
     s.src = ASSETS + '/static/array.js';
