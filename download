@@ -1,0 +1,12 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tools and junk
+node_modules/
+.vercel/
+.DS_Store
+Thumbs.db
