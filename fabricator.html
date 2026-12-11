@@ -130,7 +130,7 @@
       head.appendChild(left);
       if (f.is_verified) head.appendChild(el('span', 'pill pill-verified', '\u2714 VERIFIED'));
       content.appendChild(head);
-      dmAddShare(content, f.business_name);
+      dmAddShare(content, f.business_name, window.location.origin + '/s/fab/' + encodeURIComponent(f.id));
 
       var grid = el('div', 'dash-grid');
 

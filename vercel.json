@@ -53,5 +53,19 @@
       "path": "/api/whatsapp-retry",
       "schedule": "0 6 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/s/product/:id",
+      "destination": "/api/share?t=product&id=:id"
+    },
+    {
+      "source": "/s/fab/:id",
+      "destination": "/api/share?t=fab&id=:id"
+    },
+    {
+      "source": "/sitemap-items.xml",
+      "destination": "/api/sitemap"
+    }
   ]
 }

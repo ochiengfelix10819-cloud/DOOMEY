@@ -171,7 +171,7 @@
         info.appendChild(fc);
       }
 
-      dmAddShare(info, p.title);
+      dmAddShare(info, p.title, window.location.origin + '/s/product/' + encodeURIComponent(p.id));
       wrap.appendChild(gallery);
       wrap.appendChild(info);
       content.appendChild(wrap);

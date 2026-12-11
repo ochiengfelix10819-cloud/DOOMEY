@@ -1,6 +1,6 @@
 // Share buttons: WhatsApp, Facebook, copy link and the phone's own share menu
-function dmAddShare(container, title) {
-  var url = window.location.href.split('#')[0];
+function dmAddShare(container, title, shareUrl) {
+  var url = shareUrl || window.location.href.split('#')[0];
   var text = 'Check out ' + title + ' on DOOMEY: ' + url;
 
   var row = document.createElement('div');

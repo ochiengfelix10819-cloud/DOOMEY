@@ -10,3 +10,4 @@ Disallow: /messages.html
 Disallow: /my-orders.html
 Disallow: /my-quotations.html
 Sitemap: https://doomey.vercel.app/sitemap.xml
+Sitemap: https://doomey.vercel.app/sitemap-items.xml
