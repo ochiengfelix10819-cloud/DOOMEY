@@ -1,4 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#1c1c1e"/>
-  <text x="32" y="45" font-family="Arial, sans-serif" font-size="40" font-weight="bold" text-anchor="middle" fill="#d9722b">D</text>
+<defs><radialGradient id="g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".95"/><stop offset="1" stop-color="#ff7a1a" stop-opacity="0"/></radialGradient></defs>
+<rect width="64" height="64" rx="14" fill="#1c1c1e"/>
+<circle cx="32" cy="38" r="26" fill="url(#g)"/>
+<g stroke="#ffa13a" stroke-width="3" stroke-linecap="round"><line x1="32" y1="36" x2="32" y2="12"/><line x1="32" y1="36" x2="15" y2="17"/><line x1="32" y1="36" x2="49" y2="17"/><line x1="32" y1="36" x2="8" y2="30"/><line x1="32" y1="36" x2="56" y2="30"/></g>
+<rect x="6" y="42" width="52" height="12" rx="3" fill="#8b9099"/>
+<rect x="29" y="42" width="6" height="12" fill="#ffb347"/>
+<circle cx="32" cy="38" r="5.5" fill="#fff"/>
 </svg>
