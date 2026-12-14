@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-passkey>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fingerprint login | DOOMEY</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <script src="lang-sw.js"></script>
+  <script src="lang-sw-account.js"></script>
+  <script src="lang.js"></script>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DOOMEY">
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">DOOMEY</a>
+      <nav class="nav-links" style="display:flex">
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#" id="logoutLink">Log Out</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrap">
+    <div class="auth-card wide">
+      <h2>Fingerprint login</h2>
+      <p class="auth-sub">Log in with your fingerprint, face unlock or screen lock instead of typing your password. Your fingerprint never leaves your device. DOOMEY stores only a public key, which cannot be used to log in by itself. Keep your password as a backup.</p>
+      <div id="message" class="message" style="display:none" role="status" aria-live="polite"></div>
+
+      <button type="button" class="btn" id="addBtn" disabled>Add fingerprint login on this device</button>
+
+      <h3 class="pk-heading">Saved on your account</h3>
+      <div id="pkList" class="pk-list" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+  <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>')</script>
+  <script src="supabase-config.js"></script>
+  <script src="security.js"></script>
+</body>
+</html>

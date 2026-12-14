@@ -54,7 +54,7 @@ function dmOfflineClient() {
 }
 
 const supabaseClient = window.supabase
-  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { storage: dmAuthStorage } })
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: document.documentElement.hasAttribute('data-passkey') ? { storage: dmAuthStorage, experimental: { passkey: true } } : { storage: dmAuthStorage } })
   : dmOfflineClient();
 
 // Turns a database or storage error into a friendly message (never shows internal details).

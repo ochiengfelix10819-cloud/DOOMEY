@@ -951,3 +951,13 @@ html:not([data-theme="dark"]) .navbar .lang-toggle { color: #1c1c1e; }
   .nav-inner .lang-toggle { order: 1; margin-left: auto; }
   .nav-inner .lang-toggle + .theme-toggle { margin-left: 8px; }
 }
+
+/* ---------- FINGERPRINT LOGIN PAGE ---------- */
+.pk-heading { margin: 28px 0 10px; font-size: 1.05rem; }
+.pk-list { display: grid; gap: 10px; }
+.pk-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid rgba(120,120,120,.35); border-radius: 10px; }
+.pk-item small { opacity: .75; }
+.pk-remove { padding: 8px 14px; font-size: .9rem; flex: none; }
+.pk-item > div { flex: 1 1 auto; min-width: 0; }
+.pk-item .pk-remove { width: auto; flex: none; margin: 0; }
+@media (max-width: 480px) { .pk-item { flex-wrap: wrap; } .pk-item .pk-remove { width: 100%; } }
