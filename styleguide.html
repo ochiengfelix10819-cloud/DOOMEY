@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Design system | DOOMEY</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="theme.js"></script>
+  <style>
+    .sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-4); }
+    .sg-sw { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--surface); font-size: 0.8125rem; }
+    .sg-sw i { display: block; height: 56px; }
+    .sg-sw span { display: block; padding: 8px 10px; color: var(--muted-strong); }
+    .sg-sw b { display: block; color: var(--text); }
+    .sg-block { margin-bottom: var(--s-7); }
+    .sg-block > h2 { margin-bottom: var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px solid var(--border); }
+    .sg-row { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; margin-bottom: var(--s-4); }
+    .sg-note { color: var(--muted-strong); font-size: 0.875rem; margin-bottom: var(--s-3); }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo">DOOMEY</a>
+      <nav class="nav-links" style="display:flex">
+        <a href="explore.html">Products</a>
+        <a href="find-welder.html">Find a Welder</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding: var(--s-6) 0">
+    <h1>DOOMEY design system</h1>
+    <p class="sg-note">Reference page for the site's colours, type and components. It is not linked from the site and is hidden from search engines. All names and text below are samples, not real listings.</p>
+
+    <div class="sg-block">
+      <h2>Brand colours</h2>
+      <div class="sg-swatches">
+        <div class="sg-sw"><i style="background:#17191C"></i><span><b>Charcoal</b>#17191C</span></div>
+        <div class="sg-sw"><i style="background:#E87532"></i><span><b>Industrial orange</b>#E87532</span></div>
+        <div class="sg-sw"><i style="background:#F5F4F0"></i><span><b>Warm off-white</b>#F5F4F0</span></div>
+        <div class="sg-sw"><i style="background:#FFFFFF"></i><span><b>White</b>#FFFFFF</span></div>
+        <div class="sg-sw"><i style="background:#73777D"></i><span><b>Secondary text</b>#73777D</span></div>
+        <div class="sg-sw"><i style="background:#E6E7E9"></i><span><b>Border</b>#E6E7E9</span></div>
+        <div class="sg-sw"><i style="background:#5B6066"></i><span><b>Secondary text (small)</b>#5B6066, used where #73777D is too faint to read</span></div>
+        <div class="sg-sw"><i style="background:#B8480F"></i><span><b>Orange as text</b>#B8480F on light pages</span></div>
+      </div>
+    </div>
+
+    <div class="sg-block">
+      <h2>Typography (Inter)</h2>
+      <h1>Heading 1: Discover skilled hands</h1>
+      <h2 style="margin-top:12px">Heading 2: Section heading</h2>
+      <h3 style="margin-top:12px">Heading 3: Product or card name</h3>
+      <p style="margin-top:12px">Body text. DOOMEY connects customers in Kenya with welders and metal fabricators. Lines stay under about 70 characters so they are easy to read.</p>
+      <p class="sg-note" style="margin-top:8px">Supporting text uses the secondary colour. <span class="price">KES 12,500</span> is how prices look.</p>
+    </div>
+
+    <div class="sg-block">
+      <h2>Buttons</h2>
+      <div class="sg-row">
+        <a class="btn" href="#">Primary</a>
+        <a class="btn btn-outline" href="#">Outline</a>
+        <a class="btn btn-whatsapp" href="#">WhatsApp</a>
+        <button class="btn" disabled>Disabled</button>
+      </div>
+    </div>
+
+    <div class="sg-block">
+      <h2>Form</h2>
+      <div class="auth-card wide" style="margin:0">
+        <label for="sg1">Full name</label>
+        <input id="sg1" type="text" placeholder="Sample placeholder">
+        <div class="form-row">
+          <div><label for="sg2">County</label><select id="sg2"><option>Nairobi</option><option>Mombasa</option></select></div>
+          <div><label for="sg3">Phone</label><input id="sg3" type="tel" placeholder="07XX XXX XXX"></div>
+        </div>
+        <label for="sg4">Description</label>
+        <textarea id="sg4"></textarea>
+        <div class="consent-row" style="margin-top:14px"><input id="sg5" type="checkbox"><label for="sg5">Send WhatsApp updates about this order.</label></div>
+        <div class="message error">Sample error message.</div>
+        <div class="message success">Sample success message.</div>
+        <button class="btn" type="button">Save</button>
+      </div>
+    </div>
+
+    <div class="sg-block">
+      <h2>Cards and badges</h2>
+      <div class="grid-3">
+        <a class="card" href="#"><div class="card-img"></div><div class="card-body"><h3>Sample product</h3><p>Sample category · Nairobi</p><p class="price">KES 18,000</p><span class="badge">Verified</span></div></a>
+        <div class="card fab-card"><h3>Sample workshop</h3><p>Sample town, Kiambu</p><span class="pill pill-verified">Verified</span> <span class="pill pill-unverified">Not verified</span></div>
+        <div class="dash-card"><h3>Dashboard card</h3><p>Plain information card.</p></div>
+      </div>
+      <div class="sg-row" style="margin-top:16px">
+        <span class="status-tag status-pending">pending</span><span class="status-tag status-approved">approved</span>
+        <span class="status-tag status-rejected">rejected</span><span class="status-tag status-accepted">accepted</span>
+        <span class="status-tag status-in_progress">in progress</span><span class="status-tag status-completed">completed</span>
+        <span class="status-tag status-cancelled">cancelled</span><span class="unread-badge">3</span>
+      </div>
+    </div>
+
+    <div class="sg-block">
+      <h2>Lists, tabs, tracker, messages</h2>
+      <div class="tabs"><button class="active">Open</button><button>Resolved</button><button>Dismissed</button></div>
+      <div class="dash-card">
+        <div class="ad-row"><div class="ad-thumb"></div><div class="ad-info"><strong>Sample listing</strong><span class="status-tag status-pending">pending</span></div><div class="ad-actions"><a href="#">Edit</a><button class="danger">Delete</button></div></div>
+        <div class="tracker"><div class="track-step done">Placed</div><div class="track-step done">Accepted</div><div class="track-step">In progress</div><div class="track-step">Completed</div></div>
+        <div class="conv-row"><div class="conv-main"><strong>Sample conversation</strong><p class="conv-preview">Last message preview</p></div><div class="conv-side">Today<br><span class="unread-badge">2</span></div></div>
+        <div class="bubble-wrap theirs"><div class="bubble"><div class="bubble-name">Them</div><div class="bubble-body">Sample message from the other person.</div></div></div>
+        <div class="bubble-wrap mine"><div class="bubble"><div class="bubble-name">You</div><div class="bubble-body">Sample reply.</div></div></div>
+      </div>
+      <div class="empty-state" style="margin-top:16px"><h3>Nothing here yet</h3><p>Empty states explain what will appear here.</p><a class="btn" href="#">Primary action</a></div>
+      <div class="dm-loader" role="status" style="margin-top:16px"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div>
+    </div>
+  </main>
+  <footer><div class="container"><div class="footer-bottom">DOOMEY design system sample footer</div></div></footer>
+</body>
+</html>
