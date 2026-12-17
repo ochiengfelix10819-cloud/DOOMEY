@@ -1,5 +1,8 @@
 // More Swahili wording, for the login, register, order, quotation, message and dashboard pages.
 Object.assign(window.DM_SW, {
+ "Full legal name *": "Jina kamili la kisheria *",
+ "A clear photo of yourself * (a selfie is fine. JPG, PNG or WebP, max 5 MB)": "Picha wazi yako mwenyewe * (selfie inakubalika. JPG, PNG au WebP, upeo wa MB 5)",
+ "View photo": "Angalia picha",
  "Next": "Endelea",
  "Back": "Rudi",
  "Optional: website and social media (you can add these later)": "Hiari: tovuti na mitandao ya kijamii (unaweza kuongeza baadaye)",
