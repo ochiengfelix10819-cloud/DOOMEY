@@ -14,7 +14,8 @@
   <meta property="og:image" content="https://doomey.vercel.app/images/categories/gates-and-doors.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="stylesheet" href="styles.css">   <link rel="stylesheet" href="entrance.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="home.css">
   <!-- Google tag: loaded by analytics.js only after the visitor accepts -->
   <script>
     window.dataLayer = window.dataLayer || [];
@@ -81,34 +82,48 @@
     </div>
   </header>
 
- <section class="entrance" id="entrance">
-    <div class="entrance-sticky">
-      <div class="entrance-media" id="entranceMedia">
-        <video class="entrance-video" id="entranceVideo" muted loop playsinline style="display:none"></video>
-        <div class="entrance-bg"></div>
-        <canvas id="sparks"></canvas>
-        <div class="entrance-shade"></div>
+  <section class="hx" id="hero">
+    <div class="hx-media" aria-hidden="true">
+      <div class="hx-bg"></div>
+      <video class="hx-video" id="hxVideo" muted loop playsinline preload="metadata"></video>
+    </div>
+    <div class="hx-shade"></div>
+    <div class="container hx-inner">
+      <div class="hx-copy">
+        <p class="hx-eyebrow">Kenya's welders and fabricators marketplace</p>
+        <h1>Discover <em>Skilled Hands.</em> Build Great Things.</h1>
+        <p class="hx-sub">Find trusted welders and metal fabricators near you. Compare real work, then call, message or request a quote.</p>
+        <div class="hx-cta">
+          <a href="explore.html" class="btn">Explore Products</a>
+          <a href="find-welder.html" class="btn btn-ghost">Find a Welder</a>
+        </div>
+        <ul class="hx-points">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Photos of real finished work</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Identity-checked fabricators</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Contact by call, WhatsApp or message</span></li>
+        </ul>
       </div>
-
-      <div class="entrance-copy" id="entranceCopy">
-        <p class="eyebrow">Kenya's welders and fabricators marketplace</p>
-        <h1>
-          <span class="line"><span>Discover <em>Skilled Hands.</em></span></span>
-          <span class="line"><span>Build Great Things.</span></span>
-        </h1>
-        <p class="entrance-sub">Find trusted welders and metal fabricators near you.</p>
-        <form class="search-box" action="explore.html" method="get">
-          <input type="text" name="q" aria-label="Search products or welders" placeholder="Search gates, grills, staircases or a welder...">
-          <button type="submit">Search</button>
-        </form>
-        <div class="scroll-cue">Scroll</div>
-      </div>
-
-      <div class="entrance-reveal" id="entranceReveal">
-        <h2>Every great build starts with <em>skilled hands.</em></h2>
-        <p>Browse real work from verified fabricators across Kenya.</p>
-        <a href="explore.html" class="btn">Explore Products</a>
-      </div>
+      <form class="hx-card" action="explore.html" method="get">
+        <h2>Search the marketplace</h2>
+        <p>Tell us what you need built.</p>
+        <label for="hxQ">What do you need?</label>
+        <input type="text" id="hxQ" name="q" placeholder="Gate, grill, staircase...">
+        <label for="hxCat">Category</label>
+        <select id="hxCat" name="category">
+          <option value="">All categories</option>
+          <option value="gates-and-doors">Gates and Doors</option>
+          <option value="windows-and-grills">Windows and Grills</option>
+          <option value="staircases-and-railings">Staircases and Railings</option>
+          <option value="carports-and-shades">Carports and Shades</option>
+          <option value="metal-furniture">Metal Furniture</option>
+          <option value="structural-fabrication">Structural Fabrication</option>
+          <option value="custom-welding-and-repairs">Custom Welding and Repairs</option>
+          <option value="water-tanks-and-tank-stands">Water Tanks and Tank Stands</option>
+          <option value="metal-roofing">Metal Roofing</option>
+        </select>
+        <button type="submit" class="btn">Search products</button>
+        <a href="find-welder.html" class="hx-alt">Or find a welder by county</a>
+      </form>
     </div>
   </section>
 
@@ -119,15 +134,15 @@
         <p>Find exactly the metalwork you need</p>
       </div>
       <div class="grid-3" data-reveal>
-       <a href="explore.html?category=gates-and-doors" class="card"><div class="card-img has-photo">🚪<img src="images/categories/gates-and-doors.webp" alt="Gates and Doors" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Gates and Doors</h3><p>Security and decorative gates</p></div></a>
-        <a href="explore.html?category=windows-and-grills" class="card"><div class="card-img has-photo">🪟<img src="images/categories/windows-and-grills.webp" alt="Windows and Grills" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Windows and Grills</h3><p>Burglar-proof window grills</p></div></a>
-        <a href="explore.html?category=staircases-and-railings" class="card"><div class="card-img has-photo">🪜<img src="images/categories/staircases-and-railings.webp" alt="Staircases and Railings" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Staircases and Railings</h3><p>Stairs, balustrades, handrails</p></div></a>
-        <a href="explore.html?category=carports-and-shades" class="card"><div class="card-img has-photo">🚗<img src="images/categories/carports-and-shades.webp" alt="Carports and Shades" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Carports and Shades</h3><p>Parking and outdoor shelters</p></div></a>
-        <a href="explore.html?category=metal-furniture" class="card"><div class="card-img has-photo">🪑<img src="images/categories/metal-furniture.webp" alt="Metal Furniture" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Metal Furniture</h3><p>Beds, tables, chairs, shelves</p></div></a>
-        <a href="explore.html?category=structural-fabrication" class="card"><div class="card-img has-photo">🏗️<img src="images/categories/structural-fabrication.webp" alt="Structural Fabrication" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Structural Fabrication</h3><p>Frames, trusses, steel structures</p></div></a>
-        <a href="explore.html?category=custom-welding-and-repairs" class="card"><div class="card-img has-photo">🔧<img src="images/categories/custom-welding-and-repairs.webp" alt="Custom Welding and Repairs" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Custom Welding and Repairs</h3><p>Repairs and one-off jobs</p></div></a>
-        <a href="explore.html?category=water-tanks-and-tank-stands" class="card"><div class="card-img has-photo">🛢️<img src="images/categories/water-tanks-and-tank-stands.webp" alt="Water Tanks and Tank Stands" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Water Tanks and Tank Stands</h3><p>Strong stands and tank work</p></div></a>
-        <a href="explore.html?category=metal-roofing" class="card"><div class="card-img has-photo">🏠<img src="images/categories/metal-roofing.webp" alt="Metal Roofing" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Metal Roofing</h3><p>Roofing sheets and installation</p></div></a>
+       <a href="explore.html?category=gates-and-doors" class="card"><div class="card-img has-photo"><img src="images/categories/gates-and-doors.webp" alt="Gates and Doors" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Gates and Doors</h3><p>Security and decorative gates</p></div></a>
+        <a href="explore.html?category=windows-and-grills" class="card"><div class="card-img has-photo"><img src="images/categories/windows-and-grills.webp" alt="Windows and Grills" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Windows and Grills</h3><p>Burglar-proof window grills</p></div></a>
+        <a href="explore.html?category=staircases-and-railings" class="card"><div class="card-img has-photo"><img src="images/categories/staircases-and-railings.webp" alt="Staircases and Railings" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Staircases and Railings</h3><p>Stairs, balustrades, handrails</p></div></a>
+        <a href="explore.html?category=carports-and-shades" class="card"><div class="card-img has-photo"><img src="images/categories/carports-and-shades.webp" alt="Carports and Shades" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Carports and Shades</h3><p>Parking and outdoor shelters</p></div></a>
+        <a href="explore.html?category=metal-furniture" class="card"><div class="card-img has-photo"><img src="images/categories/metal-furniture.webp" alt="Metal Furniture" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Metal Furniture</h3><p>Beds, tables, chairs, shelves</p></div></a>
+        <a href="explore.html?category=structural-fabrication" class="card"><div class="card-img has-photo"><img src="images/categories/structural-fabrication.webp" alt="Structural Fabrication" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Structural Fabrication</h3><p>Frames, trusses, steel structures</p></div></a>
+        <a href="explore.html?category=custom-welding-and-repairs" class="card"><div class="card-img has-photo"><img src="images/categories/custom-welding-and-repairs.webp" alt="Custom Welding and Repairs" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Custom Welding and Repairs</h3><p>Repairs and one-off jobs</p></div></a>
+        <a href="explore.html?category=water-tanks-and-tank-stands" class="card"><div class="card-img has-photo"><img src="images/categories/water-tanks-and-tank-stands.webp" alt="Water Tanks and Tank Stands" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Water Tanks and Tank Stands</h3><p>Strong stands and tank work</p></div></a>
+        <a href="explore.html?category=metal-roofing" class="card"><div class="card-img has-photo"><img src="images/categories/metal-roofing.webp" alt="Metal Roofing" loading="lazy" onerror="this.remove()"></div><div class="card-body"><h3>Metal Roofing</h3><p>Roofing sheets and installation</p></div></a>
       </div>
     </div>
   </section>
@@ -201,7 +216,13 @@
       <div class="footer-bottom">&copy; 2026 DOOMEY. All rights reserved.</div>
     </div>
   </footer>
-<script src="entrance.js"></script>
+<script>
+  (function(){var v=document.getElementById('hxVideo');if(!v)return;
+   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   var c=navigator.connection||{};var small=window.matchMedia('(max-width: 768px)').matches||c.saveData===true;
+   var f=small?'images/hero-mobile.mp4':'images/hero.mp4';
+   fetch(f,{method:'HEAD'}).then(function(r){if(!r.ok)return;v.src=f;v.style.display='block';var p=v.play();if(p&&p.catch)p.catch(function(){});}).catch(function(){});})();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
   <script>window.supabase||document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>')</script>
   <script src="supabase-config.js"></script>
@@ -222,7 +243,7 @@
     function emptyState(grid, icon, title, text, btnText, btnHref) {
       grid.innerHTML = '';
       var box = el('div', 'empty-state');
-      box.appendChild(el('div', 'empty-icon', icon));
+      if (icon) box.appendChild(el('div', 'empty-icon', icon));
       box.appendChild(el('h3', '', title));
       box.appendChild(el('p', '', text));
       if (btnText) {
@@ -243,7 +264,7 @@
         im.src = imgs[0].image_url; im.alt = p.title; im.loading = 'lazy';
         box.appendChild(im);
       } else {
-        box.textContent = '\uD83D\uDEE0\uFE0F';
+        box.classList.add('card-img-empty');
       }
       var body = el('div', 'card-body');
       body.appendChild(el('h3', '', p.title));
@@ -278,7 +299,7 @@
 
       // Recently added: newest 6
       if (products.length === 0) {
-        emptyState(recentGrid, '\uD83D\uDD28', 'No products yet',
+        emptyState(recentGrid, '', 'No products yet',
           'Fabricators are getting set up. Check back soon, or be the first to post your work.',
           'Become a Fabricator', 'register-fabricator.html');
       } else {
@@ -289,7 +310,7 @@
       // Featured: products from verified fabricators
       var featured = products.filter(function (p) { return fabs[p.fabricator_id] && fabs[p.fabricator_id].is_verified; });
       if (featured.length === 0) {
-        emptyState(featuredGrid, '\u2B50', 'Featured products will appear here',
+        emptyState(featuredGrid, '', 'Featured products will appear here',
           'Products from verified fabricators are featured once they are available.');
       } else {
         featuredGrid.innerHTML = '';
@@ -304,7 +325,7 @@
         .limit(6);
 
       if (vf.error || vf.data.length === 0) {
-        emptyState(fabGrid, '\uD83D\uDEE1\uFE0F', 'No verified fabricators yet',
+        emptyState(fabGrid, '', 'No verified fabricators yet',
           'Fabricators who pass our identity check will be listed here.',
           'Find a Welder', 'find-welder.html');
       } else {

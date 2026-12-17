@@ -1,6 +1,15 @@
 // Swahili wording for the language switch. Each line is  "English text": "Swahili text".
 // To correct a translation, edit only the Swahili part on the right of the colon.
 window.DM_SW = {
+ "Find trusted welders and metal fabricators near you. Compare real work, then call, message or request a quote.": "Pata wachomeleaji na mafundi wa vyuma wanaoaminika karibu nawe. Linganisha kazi halisi, kisha piga simu, tuma ujumbe au omba bei.",
+ "Photos of real finished work": "Picha za kazi halisi zilizokamilika",
+ "Identity-checked fabricators": "Mafundi waliothibitishwa utambulisho",
+ "Contact by call, WhatsApp or message": "Wasiliana kwa simu, WhatsApp au ujumbe",
+ "Search the marketplace": "Tafuta sokoni",
+ "Tell us what you need built.": "Tuambie unachohitaji kijengwe.",
+ "What do you need?": "Unahitaji nini?",
+ "Gate, grill, staircase...": "Geti, nondo, ngazi...",
+ "Or find a welder by county": "Au tafuta fundi kwa kaunti",
  "We would like to count visits and see which pages are used, so we can improve DOOMEY. It runs only on public pages, never on login, orders or messages.": "Tungependa kuhesabu wageni na kuona kurasa zinazotumika, ili tuboreshe DOOMEY. Inafanya kazi kwenye kurasa za umma tu, kamwe si kwenye kuingia, oda au ujumbe.",
  "Read more": "Soma zaidi",
  "Decline": "Kataa",
