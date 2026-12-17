@@ -1,5 +1,8 @@
 // More Swahili wording, for the login, register, order, quotation, message and dashboard pages.
 Object.assign(window.DM_SW, {
+ "Next": "Endelea",
+ "Back": "Rudi",
+ "Optional: website and social media (you can add these later)": "Hiari: tovuti na mitandao ya kijamii (unaweza kuongeza baadaye)",
  "How should the fabricator contact you? *": "Fundi akupigie vipi? *",
  "Choose one": "Chagua moja",
  "Phone call": "Simu",

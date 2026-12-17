@@ -18,6 +18,14 @@
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="DOOMEY">
+<style>
+.wiz-progress{margin:0 0 16px}.wiz-progress span#wizLabel{display:block;font-weight:600;margin-bottom:8px}
+.wiz-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden}.wiz-bar span{display:block;height:100%;background:var(--brand);width:0;transition:width .2s}
+.wizard .wiz-step{display:none}.wizard .wiz-step.on{display:block}
+.wiz-nav{display:flex;gap:12px;margin-top:20px}.wiz-nav .btn{flex:1;justify-content:center}
+.wiz-optional{margin:16px 0;border:1px solid var(--border);border-radius:8px;padding:12px}.wiz-optional summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media (prefers-reduced-motion:reduce){.wiz-bar span{transition:none}}
+</style>
 </head>
 <body>
   <header class="navbar">
@@ -47,6 +55,8 @@
       <div id="message" class="message" style="display:none"></div>
 
       <form id="profileForm">
+        <div class="wiz-progress" id="wizProgress" hidden><span id="wizLabel"></span><div class="wiz-bar"><span id="wizFill"></span></div></div>
+        <div class="wiz-step" data-step="1">
         <label for="businessName">Business name *</label>
         <input type="text" id="businessName" maxlength="100" required>
 
@@ -65,12 +75,19 @@
           <label for="waOptIn">Send me WhatsApp notifications about new quotation requests, orders and enquiries. You can turn this off at any time.</label>
         </div>
 
+        </div>
+        <div class="wiz-step" data-step="2">
         <label for="skills">Skills and services *</label>
         <textarea id="skills" rows="3" maxlength="500" placeholder="e.g. Gates, window grills, staircases, arc welding" required></textarea>
 
         <label for="experience">Years of experience *</label>
         <input type="number" id="experience" min="0" max="60" required>
 
+        <label for="serviceAreas">Areas where you offer services</label>
+        <textarea id="serviceAreas" rows="2" maxlength="300" placeholder="e.g. Nairobi, Kiambu, Machakos"></textarea>
+
+        </div>
+        <div class="wiz-step" data-step="3">
         <div class="form-row">
           <div>
             <label for="county">County *</label>
@@ -88,9 +105,7 @@
         <label for="address">Workshop address *</label>
         <input type="text" id="address" maxlength="200" placeholder="Street, building or landmark" required>
 
-        <label for="serviceAreas">Areas where you offer services</label>
-        <textarea id="serviceAreas" rows="2" maxlength="300" placeholder="e.g. Nairobi, Kiambu, Machakos"></textarea>
-
+        <details class="wiz-optional"><summary>Optional: website and social media (you can add these later)</summary>
         <label for="websiteUrl">Your website (optional)</label>
         <input type="text" id="websiteUrl" maxlength="200" placeholder="https://www.example.co.ke">
 
@@ -102,12 +117,18 @@
 
         <label for="tiktokUrl">TikTok (optional)</label>
         <input type="text" id="tiktokUrl" maxlength="200" placeholder="https://tiktok.com/@yourname">
+        </details>
 
         <label>Pin your workshop on the map *</label>
         <p class="map-hint">Tap or click the map to drop a pin. Drag the pin to adjust it.</p>
         <div id="pinMap" class="map-box"></div>
 
-        <button type="submit" class="btn" id="saveBtn">Save Profile</button>
+        </div>
+        <div class="wiz-nav">
+          <button type="button" class="btn btn-outline" id="wizBack" hidden>Back</button>
+          <button type="button" class="btn" id="wizNext" hidden>Next</button>
+          <button type="submit" class="btn" id="saveBtn">Save Profile</button>
+        </div>
       </form>
     </div>
 
@@ -232,6 +253,42 @@
       setTimeout(function () { pinMap.invalidateSize(); }, 200);
     }
 
+
+    // Step-by-step profile form for new fabricators (editing shows every field at once)
+    var wizOn = false, wizStep = 1, WIZ_TITLES = ['Your business', 'Your work', 'Your workshop'];
+    function wizShow(n) {
+      wizStep = n;
+      var form = document.getElementById('profileForm');
+      Array.prototype.forEach.call(form.querySelectorAll('.wiz-step'), function (el) {
+        el.classList.toggle('on', Number(el.getAttribute('data-step')) === n);
+      });
+      document.getElementById('wizLabel').textContent = 'Step ' + n + ' of 3: ' + WIZ_TITLES[n - 1];
+      document.getElementById('wizFill').style.width = (n / 3 * 100) + '%';
+      document.getElementById('wizBack').hidden = n === 1;
+      document.getElementById('wizNext').hidden = n === 3;
+      document.getElementById('saveBtn').hidden = n !== 3;
+      if (n === 3 && pinMap) setTimeout(function () { pinMap.invalidateSize(); }, 100);
+      window.scrollTo(0, 0);
+    }
+    function wizInit(on) {
+      wizOn = on;
+      var form = document.getElementById('profileForm');
+      form.classList.toggle('wizard', on);
+      document.getElementById('wizProgress').hidden = !on;
+      if (on) { wizShow(1); } else {
+        document.getElementById('wizBack').hidden = true;
+        document.getElementById('wizNext').hidden = true;
+        document.getElementById('saveBtn').hidden = false;
+      }
+    }
+    document.getElementById('wizBack').addEventListener('click', function () { if (wizStep > 1) wizShow(wizStep - 1); });
+    document.getElementById('wizNext').addEventListener('click', function () {
+      var stepEl = document.querySelector('#profileForm .wiz-step[data-step="' + wizStep + '"]');
+      var fields = stepEl.querySelectorAll('input, select, textarea');
+      for (var i = 0; i < fields.length; i++) { if (!fields[i].reportValidity()) return; }
+      wizShow(wizStep + 1);
+    });
+
     function openProfileForm(isEdit) {
       document.getElementById('profileTitle').textContent =
         isEdit ? 'Edit Your Business Profile' : 'Complete Your Business Profile';
@@ -254,6 +311,7 @@
       document.getElementById('phone').value = currentProfile.phone || '';
       show('profileView');
       initPinMap();
+      wizInit(!isEdit);
     }
 
     function showDashboard() {
