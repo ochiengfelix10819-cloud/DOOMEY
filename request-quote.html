@@ -8,6 +8,9 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="stylesheet" href="styles.css">
   <script src="theme.js"></script>
+<script src="lang-sw.js"></script>
+<script src="lang-sw-account.js"></script>
+<script src="lang.js"></script>
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -50,6 +53,28 @@
 
         <label for="phone">Your phone number *</label>
         <input type="tel" id="phone" placeholder="0712345678" required>
+        <label for="contactMethod">How should the fabricator contact you? *</label>
+        <select id="contactMethod" required>
+          <option value="">Choose one</option>
+          <option value="call">Phone call</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="in_app">Message on DOOMEY</option>
+        </select>
+
+        <label for="timeline">When do you need it? *</label>
+        <select id="timeline" required>
+          <option value="">Choose one</option>
+          <option value="urgent">As soon as possible</option>
+          <option value="within_2_weeks">Within 2 weeks</option>
+          <option value="within_a_month">Within a month</option>
+          <option value="flexible">I am flexible</option>
+        </select>
+
+        <div class="consent-row">
+          <input type="checkbox" id="contactConsent" required>
+          <label for="contactConsent">I agree that this fabricator may contact me about this request using the phone number above.</label>
+        </div>
+
         <div class="consent-row">
           <input type="checkbox" id="waOptIn">
           <label for="waOptIn">Send WhatsApp updates about this request to this phone number. You can reply STOP at any time to turn them off.</label>
@@ -201,12 +226,17 @@
       var phone = document.getElementById('phone').value.trim();
       var budgetRaw = document.getElementById('budget').value;
       var budget = budgetRaw === '' ? null : parseFloat(budgetRaw);
+      var contactMethod = document.getElementById('contactMethod').value;
+      var timeline = document.getElementById('timeline').value;
 
       if (title.length < 3) { showMessage('Please say what you need.', true); return; }
       if (!categoryId) { showMessage('Please choose a category.', true); return; }
       if (description.length < 10) { showMessage('Please describe the job (at least 10 characters).', true); return; }
       if (location.length < 3) { showMessage('Please enter the site location.', true); return; }
       if (!validKenyanPhone(phone)) { showMessage('Enter a valid Kenyan phone number, e.g. 0712345678.', true); return; }
+      if (!contactMethod) { showMessage('Please choose how the fabricator should contact you.', true); return; }
+      if (!timeline) { showMessage('Please say when you need it.', true); return; }
+      if (!document.getElementById('contactConsent').checked) { showMessage('Please agree that the fabricator may contact you.', true); return; }
       if (budget !== null && (isNaN(budget) || budget < 0)) { showMessage('Budget must be a valid amount.', true); return; }
 
       setLoading(btn, true, 'Send Request');
@@ -230,14 +260,17 @@
         customer_phone: phone.replace(/\s/g, ''),
         location: location,
         budget_kes: budget,
-        reference_paths: paths
+        reference_paths: paths,
+        timeline: timeline,
+        contact_method: contactMethod
       });
       setLoading(btn, false, 'Send Request');
 
       if (r.error) { showMessage('Could not send request: ' + dmErr(r.error), true); return; }
       await saveWhatsappConsent(phone);
-      showMessage('Request sent! Redirecting...', false);
-      setTimeout(function () { window.location.href = 'my-quotations.html'; }, 1200);
+      var ref = 'Q-' + quoteId.slice(0, 8).toUpperCase();
+      showMessage('Request sent. Your reference is ' + ref + '. The fabricator will reply with a price on the My Quotations page. Taking you there now...', false);
+      setTimeout(function () { window.location.href = 'my-quotations.html'; }, 4000);
     });
 
     init();
