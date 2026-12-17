@@ -109,10 +109,15 @@
         var t = document.createElement('strong');
         t.textContent = q.title;
         info.appendChild(t);
+        line(info, 'Reference: Q-' + String(q.id).slice(0, 8).toUpperCase());
         line(info, q.description);
         if (q.measurements) line(info, 'Measurements: ' + q.measurements);
         line(info, 'Site: ' + q.location);
         if (q.budget_kes != null) line(info, 'Budget: KES ' + Number(q.budget_kes).toLocaleString());
+        var TL = { urgent: 'As soon as possible', within_2_weeks: 'Within 2 weeks', within_a_month: 'Within a month', flexible: 'Flexible' };
+        var CM = { call: 'Phone call', whatsapp: 'WhatsApp', in_app: 'Message on DOOMEY' };
+        if (TL[q.timeline]) line(info, 'Needed: ' + TL[q.timeline]);
+        if (CM[q.contact_method]) line(info, 'Prefers contact by: ' + CM[q.contact_method]);
 
         if (role === 'fabricator') {
           line(info, 'Customer: ' + (q.customer_name || '-'));
