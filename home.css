@@ -34,3 +34,17 @@
 .hx-card input::placeholder{color:#5B6066;opacity:1}
 .hx-card input:focus-visible,.hx-card select:focus-visible{outline:3px solid #E87532;outline-offset:2px}
 .hx a.btn.btn-ghost,.hx a.btn.btn-ghost:hover{color:#F5F4F0 !important}
+
+/* trust strip, coverage, extra steps, final call to action */
+.trust-strip{background:var(--surface-alt);border-bottom:1px solid var(--border)}
+.trust-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:20px 0}
+.trust-item{display:flex;align-items:center;gap:12px;font-weight:600;color:var(--text)}
+.trust-item svg{flex:none;width:28px;height:28px;color:var(--accent-text)}
+.how-sub{text-align:center;margin:48px 0 16px}
+.steps-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cov-list{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.cov-chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);text-decoration:none;font-weight:600}
+.cov-chip:hover{border-color:var(--brand)}
+.final-cta{text-align:center;padding:64px 0;background:var(--bg-alt)}
+.final-cta h2{margin:0 0 8px}.final-cta p{margin:0 0 24px;color:var(--muted-strong)}
+@media (max-width:800px){.trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps-3{grid-template-columns:1fr}}
