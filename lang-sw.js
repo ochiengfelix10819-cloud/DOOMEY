@@ -1,6 +1,8 @@
 // Swahili wording for the language switch. Each line is  "English text": "Swahili text".
 // To correct a translation, edit only the Swahili part on the right of the colon.
 window.DM_SW = {
+ "Portfolio": "Kazi Zilizofanywa",
+ "Close": "Funga",
  "Verified workshops": "Karakana zilizothibitishwa",
  "Photos of real work": "Picha za kazi halisi",
  "Direct contact": "Mawasiliano ya moja kwa moja",

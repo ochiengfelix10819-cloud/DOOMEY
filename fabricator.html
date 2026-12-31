@@ -30,6 +30,7 @@
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="DOOMEY">
+<style>.port-card{text-align:left;cursor:pointer;font:inherit;padding:0;width:100%}.port-dlg{max-width:min(720px,94vw);width:100%;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text);padding:20px}.port-dlg img{display:block;width:100%;height:auto;border-radius:8px;margin:12px 0}.port-dlg::backdrop{background:rgba(0,0,0,.6)}.section-sub{margin:32px 0 12px}</style>
 </head>
 <body>
   <header class="navbar">
@@ -175,6 +176,29 @@
         content.appendChild(grid);
       }
 
+      // Portfolio of finished work
+      var pf = await supabaseClient.from('portfolio_projects')
+        .select('id, title, description, location, completed_on, image_urls')
+        .eq('fabricator_id', id).order('created_at', { ascending: false }).limit(12);
+      if (!pf.error && pf.data && pf.data.length) {
+        content.appendChild(el('h2', 'section-sub', 'Portfolio'));
+        var pg2 = el('div', 'grid-3');
+        pf.data.forEach(function (pr) {
+          var card2 = el('button', 'card port-card'); card2.type = 'button';
+          card2.setAttribute('aria-label', 'View photos of ' + pr.title);
+          var b2 = el('div', 'card-img');
+          var i2 = el('img'); i2.src = pr.image_urls[0]; i2.alt = pr.title; i2.loading = 'lazy'; b2.appendChild(i2);
+          var bd2 = el('div', 'card-body');
+          bd2.appendChild(el('h3', '', pr.title));
+          var meta = [pr.location, pr.completed_on ? new Date(pr.completed_on).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : null].filter(Boolean).join(' | ');
+          if (meta) bd2.appendChild(el('p', '', meta));
+          card2.appendChild(b2); card2.appendChild(bd2);
+          card2.addEventListener('click', function () { openPortfolio(pr); });
+          pg2.appendChild(card2);
+        });
+        content.appendChild(pg2);
+      }
+
       var title = el('h3', '', 'Products');
       title.style.margin = '30px 0 14px';
       content.appendChild(title);
@@ -203,6 +227,24 @@
         card.appendChild(box); card.appendChild(body);
         pg.appendChild(card);
       });
+    }
+
+    // Simple photo viewer for portfolio projects
+    function openPortfolio(pr) {
+      var dlg = document.getElementById('portDlg');
+      if (!dlg) {
+        dlg = document.createElement('dialog'); dlg.id = 'portDlg'; dlg.className = 'port-dlg';
+        document.body.appendChild(dlg);
+        dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+      }
+      dlg.innerHTML = '';
+      var close = el('button', 'btn btn-outline', 'Close'); close.type = 'button';
+      close.addEventListener('click', function () { dlg.close(); });
+      dlg.appendChild(el('h3', '', pr.title));
+      if (pr.description) dlg.appendChild(el('p', '', pr.description));
+      pr.image_urls.forEach(function (u) { var im = el('img'); im.src = u; im.alt = pr.title; im.loading = 'lazy'; dlg.appendChild(im); });
+      dlg.appendChild(close);
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
     }
     load();
   </script>
