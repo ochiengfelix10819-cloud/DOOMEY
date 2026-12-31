@@ -1,6 +1,16 @@
 // Swahili wording for the language switch. Each line is  "English text": "Swahili text".
 // To correct a translation, edit only the Swahili part on the right of the colon.
 window.DM_SW = {
+ "Filters": "Vichujio",
+ "Min KES": "Kiwango cha chini KES",
+ "Max KES": "Kiwango cha juu KES",
+ "Show more": "Onyesha zaidi",
+ "Clear all": "Futa zote",
+ "Try again": "Jaribu tena",
+ "Request a quote": "Omba bei",
+ "We could not load products": "Hatukuweza kupakia bidhaa",
+ "Check your internet connection and try again.": "Angalia muunganisho wako wa intaneti kisha jaribu tena.",
+ "Try a different search, remove a filter, or browse a category.": "Jaribu utafutaji tofauti, ondoa kichujio, au vinjari aina.",
  "Find trusted welders and metal fabricators near you. Compare real work, then call, message or request a quote.": "Pata wachomeleaji na mafundi wa vyuma wanaoaminika karibu nawe. Linganisha kazi halisi, kisha piga simu, tuma ujumbe au omba bei.",
  "Photos of real finished work": "Picha za kazi halisi zilizokamilika",
  "Identity-checked fabricators": "Mafundi waliothibitishwa utambulisho",
@@ -158,4 +168,4 @@ window.DM_SW = {
  "Contact Us | DOOMEY": "Wasiliana Nasi | DOOMEY"
 };
 // Patterns for text that includes a number or a name taken from the database ($1 is that part)
-window.DM_SW_PATTERNS = [["^Request sent\\. Your reference is (Q-[A-Z0-9]+)\\. The fabricator will reply with a price on the My Quotations page\\. Taking you there now\\.\\.\\.$", "Ombi limetumwa. Nambari yako ya kumbukumbu ni $1. Fundi atajibu kwa bei kwenye ukurasa wa Nukuu Zangu. Inakupeleka huko sasa..."], ["^(\\d+) product found$", "Bidhaa $1 imepatikana"], ["^(\\d+) products found$", "Bidhaa $1 zimepatikana"], ["^(\\d+) fabricator found$", "Fundi $1 amepatikana"], ["^(\\d+) fabricators found$", "Mafundi $1 wamepatikana"], ["^(\\d+) years of experience$", "Uzoefu wa miaka $1"], ["^Experience: (\\d+) years$", "Uzoefu: miaka $1"], ["^Workshop: (.*)$", "Karakana: $1"], ["^Skills: (.*)$", "Ujuzi: $1"], ["^Serves: (.*)$", "Anahudumia: $1"], ["^Reference: (Q-[A-Z0-9]+)$", "Kumbukumbu: $1"], ["^Needed: As soon as possible$", "Inahitajika: Haraka iwezekanavyo"], ["^Needed: Within 2 weeks$", "Inahitajika: Ndani ya wiki 2"], ["^Needed: Within a month$", "Inahitajika: Ndani ya mwezi mmoja"], ["^Needed: Flexible$", "Inahitajika: Tayari kusubiri"], ["^Prefers contact by: Phone call$", "Anapendelea mawasiliano kwa: Simu"], ["^Prefers contact by: WhatsApp$", "Anapendelea mawasiliano kwa: WhatsApp"], ["^Prefers contact by: Message on DOOMEY$", "Anapendelea mawasiliano kwa: Ujumbe kwenye DOOMEY"], ["^Step (\\d) of 3: Your business$", "Hatua $1 kati ya 3: Biashara yako"], ["^Step (\\d) of 3: Your work$", "Hatua $1 kati ya 3: Kazi yako"], ["^Step (\\d) of 3: Your workshop$", "Hatua $1 kati ya 3: Karakana yako"]];
+window.DM_SW_PATTERNS = [["^Request sent\\. Your reference is (Q-[A-Z0-9]+)\\. The fabricator will reply with a price on the My Quotations page\\. Taking you there now\\.\\.\\.$", "Ombi limetumwa. Nambari yako ya kumbukumbu ni $1. Fundi atajibu kwa bei kwenye ukurasa wa Nukuu Zangu. Inakupeleka huko sasa..."], ["^(\\d+) product found$", "Bidhaa $1 imepatikana"], ["^(\\d+) products found$", "Bidhaa $1 zimepatikana"], ["^(\\d+) fabricator found$", "Fundi $1 amepatikana"], ["^(\\d+) fabricators found$", "Mafundi $1 wamepatikana"], ["^(\\d+) years of experience$", "Uzoefu wa miaka $1"], ["^Experience: (\\d+) years$", "Uzoefu: miaka $1"], ["^Workshop: (.*)$", "Karakana: $1"], ["^Skills: (.*)$", "Ujuzi: $1"], ["^Serves: (.*)$", "Anahudumia: $1"], ["^Reference: (Q-[A-Z0-9]+)$", "Kumbukumbu: $1"], ["^Needed: As soon as possible$", "Inahitajika: Haraka iwezekanavyo"], ["^Needed: Within 2 weeks$", "Inahitajika: Ndani ya wiki 2"], ["^Needed: Within a month$", "Inahitajika: Ndani ya mwezi mmoja"], ["^Needed: Flexible$", "Inahitajika: Tayari kusubiri"], ["^Prefers contact by: Phone call$", "Anapendelea mawasiliano kwa: Simu"], ["^Prefers contact by: WhatsApp$", "Anapendelea mawasiliano kwa: WhatsApp"], ["^Prefers contact by: Message on DOOMEY$", "Anapendelea mawasiliano kwa: Ujumbe kwenye DOOMEY"], ["^Step (\\d) of 3: Your business$", "Hatua $1 kati ya 3: Biashara yako"], ["^Step (\\d) of 3: Your work$", "Hatua $1 kati ya 3: Kazi yako"], ["^Step (\\d) of 3: Your workshop$", "Hatua $1 kati ya 3: Karakana yako"], ["^Search: (.*)$", "Tafuta: $1"], ["^From KES (.*)$", "Kuanzia KES $1"], ["^Up to KES (.*)$", "Hadi KES $1"]];

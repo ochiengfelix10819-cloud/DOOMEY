@@ -30,6 +30,24 @@
   <meta name="theme-color" content="#1c1c1e" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="DOOMEY">
+<style>
+.ex-toggle{display:none;margin-bottom:12px}
+.ex-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ex-filters input,.ex-filters select{flex:1 1 160px;min-width:0}
+.ex-filters input[type=number]{flex:0 1 120px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ex-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);color:var(--text);font:inherit;font-size:.875rem;cursor:pointer}
+.ex-chip:hover{border-color:var(--brand)}
+.ex-clear{background:none;border:0;color:var(--accent-text);text-decoration:underline;font:inherit;min-height:36px;cursor:pointer}
+.ex-skel{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
+.ex-skel i{display:block;background:var(--surface-alt);animation:exPulse 1.2s ease-in-out infinite}
+.ex-skel .a{aspect-ratio:3/2}.ex-skel .b{height:16px;margin:14px;width:70%;border-radius:4px}.ex-skel .c{height:14px;margin:0 14px 14px;width:45%;border-radius:4px}
+@keyframes exPulse{50%{opacity:.55}}
+.ex-more{display:block;margin:24px auto}
+.ex-cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+@media (max-width:768px){.ex-toggle{display:inline-flex}.ex-filters{display:none}.ex-filters.open{display:flex}.ex-filters input[type=number]{flex:1 1 45%}}
+@media (prefers-reduced-motion:reduce){.ex-skel i{animation:none}}
+</style>
 </head>
 <body>
   <header class="navbar">
@@ -45,10 +63,13 @@
   <main class="container dash-wrap">
     <h1 class="page-title">Explore Products</h1>
 
-    <form id="filters" class="filter-bar">
-      <input type="text" id="q" aria-label="Search products" placeholder="Search products...">
+    <button type="button" class="btn btn-outline ex-toggle" id="filterToggle" aria-expanded="false" aria-controls="filters">Filters</button>
+    <form id="filters" class="filter-bar ex-filters" role="search">
+      <input type="search" id="q" aria-label="Search products" placeholder="Search products..." autocomplete="off">
       <select id="category" aria-label="Category"></select>
       <select id="county" aria-label="County"></select>
+      <input type="number" id="minPrice" aria-label="Minimum price in KES" placeholder="Min KES" min="0" inputmode="numeric">
+      <input type="number" id="maxPrice" aria-label="Maximum price in KES" placeholder="Max KES" min="0" inputmode="numeric">
       <select id="sort" aria-label="Sort order">
         <option value="new">Newest first</option>
         <option value="low">Price: low to high</option>
@@ -56,8 +77,9 @@
       </select>
       <button type="submit" class="btn">Search</button>
     </form>
+    <div id="chips" class="ex-chips" aria-label="Active filters"></div>
 
-    <p id="count" class="auth-sub"></p>
+    <p id="count" class="auth-sub" role="status" aria-live="polite"></p>
     <div id="grid" class="grid-3"><div class="dm-loader" role="status"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div></div>
   </main>
   <div id="siteFooter"></div>
@@ -68,77 +90,160 @@
   <script>
     var COUNTIES = ['Baringo','Bomet','Bungoma','Busia','Elgeyo-Marakwet','Embu','Garissa','Homa Bay','Isiolo','Kajiado','Kakamega','Kericho','Kiambu','Kilifi','Kirinyaga','Kisii','Kisumu','Kitui','Kwale','Laikipia','Lamu','Machakos','Makueni','Mandera','Marsabit','Meru','Migori','Mombasa','Murang\'a','Nairobi','Nakuru','Nandi','Narok','Nyamira','Nyandarua','Nyeri','Samburu','Siaya','Taita-Taveta','Tana River','Tharaka-Nithi','Trans Nzoia','Turkana','Uasin Gishu','Vihiga','Wajir','West Pokot'];
     var params = new URLSearchParams(window.location.search);
+    var PAGE = 24, shown = 0, catList = [], debounceT = null;
 
     function addOption(select, value, text) {
       var o = document.createElement('option');
       o.value = value; o.textContent = text;
       select.appendChild(o);
     }
+    function $(id) { return document.getElementById(id); }
 
     async function setupFilters() {
-      var countySel = document.getElementById('county');
+      var countySel = $('county');
       addOption(countySel, '', 'All counties');
       COUNTIES.forEach(function (c) { addOption(countySel, c, c); });
-
-      var catSel = document.getElementById('category');
+      var catSel = $('category');
       addOption(catSel, '', 'All categories');
       var cats = await supabaseClient.from('product_categories').select('id, name, slug').order('id');
-      (cats.data || []).forEach(function (c) {
+      catList = cats.data || [];
+      catList.forEach(function (c) {
         addOption(catSel, c.id, c.name);
         if (params.get('category') === c.slug) catSel.value = c.id;
       });
-
-      document.getElementById('q').value = params.get('q') || '';
+      $('q').value = params.get('q') || '';
+      if (COUNTIES.indexOf(params.get('county')) >= 0) countySel.value = params.get('county');
+      if (['new', 'low', 'high'].indexOf(params.get('sort')) >= 0) $('sort').value = params.get('sort');
+      if (/^\d+$/.test(params.get('min') || '')) $('minPrice').value = params.get('min');
+      if (/^\d+$/.test(params.get('max') || '')) $('maxPrice').value = params.get('max');
     }
 
-    async function loadProducts() {
-      var grid = document.getElementById('grid');
-      grid.innerHTML = '<div class="dm-loader" role="status"><span class="dm-arc" aria-hidden="true"></span><span class="dm-loader-text">Loading...</span></div>';
+    function current() {
+      var cat = $('category').value;
+      var c = catList.filter(function (x) { return String(x.id) === String(cat); })[0];
+      return { q: $('q').value.trim(), cat: cat, slug: c ? c.slug : '', catName: c ? c.name : '', county: $('county').value,
+               sort: $('sort').value, min: $('minPrice').value.trim(), max: $('maxPrice').value.trim() };
+    }
 
-      var q = document.getElementById('q').value.trim();
-      var cat = document.getElementById('category').value;
-      var county = document.getElementById('county').value;
-      var sort = document.getElementById('sort').value;
+    function syncUrl(f) {
+      var p = new URLSearchParams();
+      if (f.q) p.set('q', f.q);
+      if (f.slug) p.set('category', f.slug);
+      if (f.county) p.set('county', f.county);
+      if (f.sort && f.sort !== 'new') p.set('sort', f.sort);
+      if (f.min) p.set('min', f.min);
+      if (f.max) p.set('max', f.max);
+      var qs = p.toString();
+      try { history.replaceState(null, '', 'explore.html' + (qs ? '?' + qs : '')); } catch (e) {}
+    }
+
+    function renderChips(f) {
+      var box = $('chips'); box.innerHTML = '';
+      var items = [];
+      if (f.q) items.push(['Search: ' + f.q, function () { $('q').value = ''; }]);
+      if (f.catName) items.push([f.catName, function () { $('category').value = ''; }]);
+      if (f.county) items.push([f.county, function () { $('county').value = ''; }]);
+      if (f.min) items.push(['From KES ' + Number(f.min).toLocaleString(), function () { $('minPrice').value = ''; }]);
+      if (f.max) items.push(['Up to KES ' + Number(f.max).toLocaleString(), function () { $('maxPrice').value = ''; }]);
+      items.forEach(function (it) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'ex-chip';
+        b.setAttribute('aria-label', 'Remove filter: ' + it[0]);
+        b.textContent = it[0] + ' \u00D7';
+        b.addEventListener('click', function () { it[1](); loadProducts(true); });
+        box.appendChild(b);
+      });
+      if (items.length > 1) {
+        var c = document.createElement('button');
+        c.type = 'button'; c.className = 'ex-clear'; c.textContent = 'Clear all';
+        c.addEventListener('click', clearAll);
+        box.appendChild(c);
+      }
+    }
+
+    function clearAll() {
+      $('q').value = ''; $('category').value = ''; $('county').value = '';
+      $('minPrice').value = ''; $('maxPrice').value = '';
+      loadProducts(true);
+    }
+
+    function skeletons() {
+      var h = '';
+      for (var i = 0; i < 6; i++) h += '<div class="ex-skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>';
+      return h;
+    }
+
+    async function loadProducts(reset) {
+      var grid = $('grid');
+      var f = current();
+      if (reset) { shown = 0; grid.innerHTML = skeletons(); syncUrl(f); renderChips(f); $('count').textContent = 'Loading products'; }
 
       var query = supabaseClient
         .from('products')
-        .select('id, title, price_kes, fabricator_id, product_images(image_url, sort_order)')
+        .select('id, title, price_kes, fabricator_id, product_images(image_url, sort_order)', { count: 'exact' })
         .eq('status', 'approved');
 
-      if (q) query = query.ilike('title', '%' + q + '%');
-      if (cat) query = query.eq('category_id', parseInt(cat, 10));
+      if (f.q) {
+        var safe = f.q.replace(/[%,()*\\]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (safe) query = query.or('title.ilike.%' + safe + '%,description.ilike.%' + safe + '%');
+      }
+      if (f.cat) query = query.eq('category_id', parseInt(f.cat, 10));
+      if (f.min) query = query.gte('price_kes', Number(f.min));
+      if (f.max) query = query.lte('price_kes', Number(f.max));
 
-      if (county) {
-        var inCounty = await supabaseClient.from('fabricator_details').select('id').eq('county', county);
+      if (f.county) {
+        var inCounty = await supabaseClient.from('fabricator_details').select('id').eq('county', f.county);
         var fabIds = (inCounty.data || []).map(function (d) { return d.id; });
-        if (fabIds.length === 0) { showResults([], {}); return; }
+        if (fabIds.length === 0) { showResults([], {}, 0, true, f); return; }
         query = query.in('fabricator_id', fabIds);
       }
 
-      if (sort === 'low') query = query.order('price_kes', { ascending: true });
-      else if (sort === 'high') query = query.order('price_kes', { ascending: false });
+      if (f.sort === 'low') query = query.order('price_kes', { ascending: true });
+      else if (f.sort === 'high') query = query.order('price_kes', { ascending: false });
       else query = query.order('created_at', { ascending: false });
 
-      var r = await query.limit(60);
-      if (r.error) { grid.textContent = 'Could not load products: ' + dmErr(r.error); return; }
+      var r = await query.range(shown, shown + PAGE - 1);
+      if (r.error) { showError(); return; }
 
       var ids = r.data.map(function (p) { return p.fabricator_id; });
       var fabs = {};
       if (ids.length) {
-        var f = await supabaseClient.from('fabricator_details')
+        var fr = await supabaseClient.from('fabricator_details')
           .select('id, business_name, town, county, is_verified').in('id', ids);
-        (f.data || []).forEach(function (d) { fabs[d.id] = d; });
+        (fr.data || []).forEach(function (d) { fabs[d.id] = d; });
       }
-      showResults(r.data, fabs);
+      showResults(r.data, fabs, r.count || 0, reset, f);
     }
 
-    function showResults(products, fabs) {
-      var grid = document.getElementById('grid');
+    function showError() {
+      var grid = $('grid');
+      $('count').textContent = '';
       grid.innerHTML = '';
-      document.getElementById('count').textContent =
-        products.length + (products.length === 1 ? ' product found' : ' products found');
-      if (products.length === 0) {
-        grid.innerHTML = '<div class="empty-state"><div class="empty-icon">\uD83D\uDD0D</div><h3>No products found</h3><p>Try a different search, category or county.</p><a href="explore.html" class="btn">Clear filters</a></div>';
+      var box = document.createElement('div'); box.className = 'empty-state'; box.setAttribute('role', 'alert');
+      var h = document.createElement('h3'); h.textContent = 'We could not load products';
+      var p = document.createElement('p'); p.textContent = 'Check your internet connection and try again.';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = 'Try again';
+      b.addEventListener('click', function () { loadProducts(true); });
+      box.appendChild(h); box.appendChild(p); box.appendChild(b); grid.appendChild(box);
+    }
+
+    function showResults(products, fabs, total, reset, f) {
+      var grid = $('grid');
+      var old = grid.querySelector('.ex-more'); if (old) old.remove();
+      if (reset) grid.innerHTML = '';
+      if (reset && products.length === 0) {
+        $('count').textContent = '0 products found';
+        var box = document.createElement('div'); box.className = 'empty-state';
+        var h = document.createElement('h3'); h.textContent = 'No products found';
+        var p = document.createElement('p'); p.textContent = 'Try a different search, remove a filter, or browse a category.';
+        var clr = document.createElement('button'); clr.type = 'button'; clr.className = 'btn'; clr.textContent = 'Clear filters';
+        clr.addEventListener('click', clearAll);
+        var cats = document.createElement('div'); cats.className = 'ex-cats';
+        catList.forEach(function (c) {
+          var a = document.createElement('a'); a.className = 'ex-chip'; a.href = 'explore.html?category=' + encodeURIComponent(c.slug); a.textContent = c.name;
+          cats.appendChild(a);
+        });
+        box.appendChild(h); box.appendChild(p); box.appendChild(clr); box.appendChild(cats); grid.appendChild(box);
         return;
       }
       products.forEach(function (p) {
@@ -146,7 +251,6 @@
         var card = document.createElement('a');
         card.className = 'card';
         card.href = 'product.html?id=' + p.id;
-
         var imgBox = document.createElement('div');
         imgBox.className = 'card-img';
         if (imgs.length) {
@@ -154,17 +258,17 @@
           im.src = imgs[0].image_url; im.alt = p.title; im.loading = 'lazy';
           imgBox.appendChild(im);
         }
-
         var body = document.createElement('div');
         body.className = 'card-body';
-        var h = document.createElement('h3'); h.textContent = p.title;
+        var h3 = document.createElement('h3'); h3.textContent = p.title;
         var fab = fabs[p.fabricator_id];
         var loc = document.createElement('p');
         loc.textContent = fab ? fab.business_name + ' | ' + fab.town + ', ' + fab.county : '';
         var price = document.createElement('div');
         price.className = 'price';
-        price.textContent = 'KES ' + Number(p.price_kes).toLocaleString();
-        body.appendChild(h); body.appendChild(loc); body.appendChild(price);
+        var pr = Number(p.price_kes);
+        price.textContent = pr > 0 ? 'KES ' + pr.toLocaleString() : 'Request a quote';
+        body.appendChild(h3); body.appendChild(loc); body.appendChild(price);
         if (fab && fab.is_verified) {
           var b = document.createElement('span');
           b.className = 'badge'; b.textContent = '\u2714 VERIFIED';
@@ -173,14 +277,28 @@
         card.appendChild(imgBox); card.appendChild(body);
         grid.appendChild(card);
       });
+      shown += products.length;
+      $('count').textContent = total + (total === 1 ? ' product found' : ' products found');
+      if (shown < total) {
+        var more = document.createElement('button');
+        more.type = 'button'; more.className = 'btn btn-outline ex-more'; more.textContent = 'Show more';
+        more.style.gridColumn = '1 / -1';
+        more.addEventListener('click', function () { more.disabled = true; loadProducts(false); });
+        grid.appendChild(more);
+      }
     }
 
-    document.getElementById('filters').addEventListener('submit', function (e) {
-      e.preventDefault();
-      loadProducts();
+    $('filters').addEventListener('submit', function (e) { e.preventDefault(); loadProducts(true); });
+    ['category', 'county', 'sort'].forEach(function (id) { $(id).addEventListener('change', function () { loadProducts(true); }); });
+    ['q', 'minPrice', 'maxPrice'].forEach(function (id) {
+      $(id).addEventListener('input', function () { clearTimeout(debounceT); debounceT = setTimeout(function () { loadProducts(true); }, 400); });
+    });
+    $('filterToggle').addEventListener('click', function () {
+      var f = $('filters'); var open = f.classList.toggle('open');
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
 
-    setupFilters().then(loadProducts);
+    setupFilters().then(function () { loadProducts(true); });
   </script>
   <script src="site-config.js"></script>
   <script src="site.js"></script>
